@@ -56,3 +56,6 @@ Thumbs.db
 # Design-linter working folders
 .hallmark/
 .taste-skill/
+
+# graphify knowledge-graph output
+graphify-out/
