@@ -13,7 +13,7 @@ body:
     attributes:
       label: Chuyện gì đã xảy ra?
       description: Mô tả lỗi bạn gặp phải.
-      placeholder: Khi tôi bấm "Bắt Đầu Học", bộ đếm giờ không chạy...
+      placeholder: Khi tôi bấm "Bắt đầu" ở khí cụ Thở, quả cầu không chuyển động...
     validations:
       required: true
 
@@ -21,7 +21,7 @@ body:
     id: expected
     attributes:
       label: Bạn mong đợi điều gì?
-      placeholder: Bộ đếm giờ đáng lẽ phải đếm ngược từ 25:00.
+      placeholder: Quả cầu phồng lên khi hít vào và xẹp xuống khi thở ra.
     validations:
       required: true
 
@@ -31,7 +31,7 @@ body:
       label: Các bước tái hiện
       description: Liệt kê từng bước để người khác gặp lại đúng lỗi này.
       value: |
-        1. Mở tab "..."
+        1. Mở khí cụ "..."
         2. Bấm vào "..."
         3. Thấy lỗi
     validations:
@@ -42,13 +42,14 @@ body:
     attributes:
       label: Khu vực bị ảnh hưởng
       options:
-        - Tổng Quan (Dashboard)
-        - Nhóm Học Tập
-        - Bộ Đếm Giờ (Pomodoro)
-        - Editor's Pick
-        - Hiệu Suất
-        - Ghi Chú
-        - Điều hướng / Sidebar / Phím tắt
+        - Hành trình một ngày (trang chủ, cuộn, bầu trời)
+        - Trời hôm nay
+        - Giá thật
+        - Thở
+        - Còn bao nhiêu lần
+        - Gỡ rối
+        - Đêm nay
+        - Menu / thanh đầu trang / điều hướng
         - Khác / Chưa rõ
     validations:
       required: true
@@ -66,13 +67,14 @@ body:
       required: true
 
   - type: dropdown
-    id: theme
+    id: motion
     attributes:
-      label: Giao diện
+      label: Giảm chuyển động
+      description: Cài đặt "giảm chuyển động" của hệ điều hành có đang bật không?
       options:
-        - Tối
-        - Sáng
-        - Cả hai
+        - Không bật
+        - Có bật
+        - Không rõ
     validations:
       required: true
 

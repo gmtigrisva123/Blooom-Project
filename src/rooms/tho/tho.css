@@ -1,0 +1,298 @@
+.tho {
+  display: grid;
+  gap: 1.25rem;
+}
+
+/* The orb itself is drawn by the sky behind this box; the box only holds
+   the progress ring and the words. */
+.tho__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: min(58svh, 34rem);
+  margin: -1rem 0 0.5rem;
+}
+
+.tho__ring {
+  position: absolute;
+  width: min(92%, calc(min(58svh, 34rem) * 0.94));
+  aspect-ratio: 1;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.tho__track {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.12;
+  stroke-width: 0.5;
+}
+
+.tho__progress {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--done, 0));
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.tho--run .tho__progress {
+  opacity: 1;
+}
+
+.tho__center {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  text-align: center;
+  color: #f6f1e7;
+  text-shadow: 0 2px 30px rgb(0 20 30 / 0.55);
+  animation: room-in 0.7s var(--ease-out) both;
+}
+
+.tho__phase {
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+  font-style: italic;
+  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.6rem);
+  line-height: 1.1;
+  min-height: 1.1em;
+}
+
+.tho__count {
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+  font-weight: 280;
+  font-size: clamp(3.4rem, 2.6rem + 3vw, 5.6rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  min-height: 1em;
+}
+
+.tho__meta {
+  font-size: var(--step--1);
+  opacity: 0.85;
+  min-height: 1.4em;
+}
+
+.tho.is-paused .tho__center {
+  opacity: 0.7;
+}
+
+.patterns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+}
+
+.pattern {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  padding: 1.1rem 1.15rem;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--field);
+  text-align: left;
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s,
+    transform 0.4s var(--ease-spring);
+}
+
+.pattern:hover {
+  transform: translateY(-2px);
+}
+
+.pattern.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 32%, transparent);
+}
+
+.pattern__short {
+  font-size: var(--step--2);
+  font-weight: 640;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.pattern__name {
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+  font-size: var(--step-1);
+  letter-spacing: -0.01em;
+}
+
+.pattern__about {
+  font-size: var(--step--1);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.tho__options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.tho__toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.tho__go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.tho__controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.tho__keys {
+  font-size: var(--step--2);
+}
+
+/* Check-in scale */
+
+.tho__check {
+  justify-items: center;
+  text-align: center;
+}
+
+.checkin {
+  display: grid;
+  justify-items: center;
+  gap: 1.2rem;
+  width: 100%;
+}
+
+.checkin__q {
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+  font-size: var(--step-2);
+  letter-spacing: -0.02em;
+}
+
+.checkin__scale {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.6rem;
+  width: min(100%, 40rem);
+}
+
+.feel {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 0.4rem;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--field);
+  transition:
+    transform 0.4s var(--ease-spring),
+    border-color 0.3s;
+}
+
+.feel:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+
+.feel__dot {
+  width: calc(0.9rem + var(--v) * 0.35rem);
+  height: calc(0.9rem + var(--v) * 0.35rem);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, var(--accent) 70%);
+  opacity: calc(0.4 + var(--v) * 0.12);
+}
+
+.feel__label {
+  font-size: var(--step--2);
+  font-weight: 560;
+}
+
+.tho__result {
+  max-width: 34rem;
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+  font-size: var(--step-2);
+  line-height: 1.25;
+}
+
+.tho__check .tho__go {
+  justify-content: center;
+}
+
+.tho__avg {
+  color: var(--ink-2);
+}
+
+.tho__avg strong {
+  color: var(--ink);
+}
+
+.hist {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hist__row {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+  gap: 1rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--r-sm);
+  background: var(--field);
+  font-size: var(--step--1);
+}
+
+.hist__when {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.hist__delta {
+  color: var(--ink-2);
+}
+
+.tho__credit {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-start;
+  font-size: var(--step--2);
+  color: var(--ink-3);
+}
+
+@media (max-width: 640px) {
+  .checkin__scale {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .feel {
+    padding: 0.7rem 0.15rem;
+  }
+
+  .hist__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+}

@@ -1,0 +1,355 @@
+.goroi {
+  display: grid;
+  gap: 1.25rem;
+  width: min(100%, 52rem);
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.95rem 0.4rem 0.45rem;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: var(--step--1);
+  transition:
+    background-color 0.4s,
+    color 0.4s;
+}
+
+.steps li.is-now {
+  background: var(--accent);
+  color: #14102e;
+  border-color: transparent;
+}
+
+.steps__n {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--field-hi);
+  font-weight: 700;
+  font-size: var(--step--2);
+}
+
+.steps li.is-now .steps__n {
+  background: rgb(255 255 255 / 0.55);
+}
+
+.dump__input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  align-items: start;
+}
+
+.dump__input textarea {
+  font-size: var(--step-1);
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+}
+
+.dump__input .btn {
+  height: 3.2rem;
+}
+
+.bubbles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 100%;
+  padding: 0.55rem 0.4rem 0.55rem 1rem;
+  border-radius: 1.3rem;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgb(255 255 255 / 0.18), transparent 55%),
+    color-mix(in oklab, var(--accent) 16%, transparent);
+  border: 1px solid color-mix(in oklab, var(--accent) 40%, transparent);
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+  font-style: italic;
+  rotate: var(--r);
+  animation:
+    bubble-in 0.7s var(--ease-spring) both,
+    bob 6s ease-in-out infinite;
+  animation-delay: 0s, calc(var(--i) * -0.9s);
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6) translateY(1rem);
+  }
+}
+
+@keyframes bob {
+  50% {
+    translate: 0 -5px;
+  }
+}
+
+.bubble__x {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  color: var(--ink-2);
+}
+
+.bubble__x:hover {
+  background: var(--field-hi);
+  color: var(--ink);
+}
+
+.dump__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+}
+
+/* Sorting one thought at a time */
+
+.sort__dots {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.sort__dots i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--line-2);
+  transition:
+    background-color 0.4s,
+    transform 0.4s var(--ease-spring);
+}
+
+.sort__dots i.is-done {
+  background: var(--ink-2);
+}
+
+.sort__dots i.is-now {
+  background: var(--accent);
+  transform: scale(1.4);
+}
+
+.sort__thought {
+  margin: 0.6rem 0 0.2rem;
+  padding: 0;
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+  font-style: italic;
+  font-weight: 340;
+  font-size: clamp(1.8rem, 1.2rem + 2.4vw, 3.2rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  animation: room-in 0.7s var(--ease-out) both;
+}
+
+.sort__q {
+  color: var(--ink-2);
+}
+
+.sort__choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.choice {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  padding: 1.1rem;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--field);
+  text-align: left;
+  transition:
+    transform 0.4s var(--ease-spring),
+    border-color 0.3s,
+    background-color 0.3s;
+}
+
+.choice:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+
+.choice--let {
+  background: color-mix(in oklab, var(--accent) 18%, transparent);
+}
+
+.choice__title {
+  font-weight: 640;
+}
+
+.choice__hint {
+  font-size: var(--step--1);
+  color: var(--ink-2);
+}
+
+.sort__do {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.sort__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* Resting */
+
+.rest__sum {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rest__sum li {
+  display: grid;
+  gap: 0.1rem;
+  padding: 1rem;
+  border-radius: var(--r-md);
+  background: var(--field);
+  color: var(--ink-2);
+  font-size: var(--step--1);
+}
+
+.rest__sum strong {
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  font-weight: 360;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.rest__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.todo__list,
+.later__list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.todo__list li {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--r-md);
+  background: var(--field);
+  transition: opacity 0.3s;
+}
+
+.todo__list li.is-done {
+  opacity: 0.55;
+}
+
+.todo__list li.is-done .todo__step {
+  text-decoration: line-through;
+}
+
+.todo__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  cursor: pointer;
+}
+
+.todo__item input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--accent);
+}
+
+.todo__step {
+  font-weight: 600;
+}
+
+.todo__when {
+  font-size: var(--step--2);
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--r-pill);
+  background: var(--field-hi);
+  color: var(--ink-2);
+}
+
+.todo__from {
+  padding-left: 2rem;
+  font-size: var(--step--2);
+  color: var(--ink-3);
+  font-style: italic;
+}
+
+.later__list li {
+  padding: 0.7rem 1rem;
+  border-left: 2px solid var(--accent);
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+  font-style: italic;
+}
+
+.later__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.9rem;
+}
+
+.later__row .time-input {
+  width: auto;
+}
+
+.rest__clear {
+  justify-self: start;
+}
+
+@media (max-width: 760px) {
+  .sort__choices,
+  .rest__sum {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dump__input {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

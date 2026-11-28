@@ -2,9 +2,14 @@
 # See https://docs.github.com/articles/about-code-owners
 *                       @gmtigrisva123
 
-# Design system and interface work
+# Design system, the sky and the interface
 /src/styles/            @gmtigrisva123
-/src/components/        @gmtigrisva123
+/src/gl/                @gmtigrisva123
+/src/landing/           @gmtigrisva123
+/src/rooms/             @gmtigrisva123
+
+# Everything a number on screen is computed from
+/src/logic/             @gmtigrisva123
 
 # Automation and release plumbing
 /.github/               @gmtigrisva123

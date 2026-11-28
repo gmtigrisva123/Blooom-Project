@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1026"/>
+      <stop offset="0.55" stop-color="#3d3a78"/>
+      <stop offset="0.66" stop-color="#e08a8e"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a4170"/>
+      <stop offset="1" stop-color="#121634"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.38" cy="0.34" r="0.75">
+      <stop offset="0" stop-color="#fff6e2"/>
+      <stop offset="0.5" stop-color="#ffc27a"/>
+      <stop offset="1" stop-color="#ff7a59"/>
+    </radialGradient>
+    <clipPath id="above"><rect x="0" y="0" width="64" height="41"/></clipPath>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#sky)"/>
+  <path d="M0 41h64v8a15 15 0 0 1-15 15H15A15 15 0 0 1 0 49z" fill="url(#sea)"/>
+  <circle cx="32" cy="41" r="14" fill="url(#sun)" clip-path="url(#above)"/>
+  <rect x="22" y="45" width="20" height="2.2" rx="1.1" fill="#ffc27a" opacity="0.85"/>
+  <rect x="26" y="50" width="12" height="2" rx="1" fill="#ffc27a" opacity="0.55"/>
+  <rect x="29" y="54.6" width="6" height="1.8" rx="0.9" fill="#ffc27a" opacity="0.35"/>
+</svg>

@@ -2,22 +2,28 @@
 
 ## Phạm vi
 
-Blooom chạy hoàn toàn trong trình duyệt. Không có máy chủ, không có tài khoản, không có
-API. Toàn bộ dữ liệu người dùng nằm trong `localStorage` của chính trình duyệt đó và không
-bao giờ rời khỏi máy.
+Blooom chạy hoàn toàn trong trình duyệt. Không có máy chủ riêng, không có tài khoản, không có
+dịch vụ phân tích. Dữ liệu người dùng (người thân, suy nghĩ đã trút, đồ uống trong ngày, gói
+đăng ký...) nằm trong `localStorage` của chính trình duyệt đó, dưới tiền tố `blooom:`.
 
-Điều đó có nghĩa là bề mặt tấn công rất nhỏ, nhưng vẫn còn những vấn đề đáng quan tâm:
+Kết nối mạng duy nhất ngoài việc tải trang là của khí cụ **Trời hôm nay**: nó gửi vĩ độ và kinh
+độ (làm tròn ba chữ số) tới `api.open-meteo.com`, `air-quality-api.open-meteo.com` và — khi bạn
+tìm địa điểm — từ khoá tìm kiếm tới `geocoding-api.open-meteo.com`. Không gửi kèm tên, email
+hay mã định danh nào.
 
-- Cross-site scripting (XSS) qua nội dung do người dùng nhập (tên nhóm, ghi chú, bài viết)
-- Lỗ hổng trong các thư viện phụ thuộc
-- Rò rỉ dữ liệu qua các tệp tải lên được lưu dưới dạng data URL
+Những vấn đề vẫn đáng quan tâm:
+
+- Cross-site scripting (XSS) qua nội dung người dùng nhập (tên người thân, suy nghĩ, tên gói
+  đăng ký). Mọi nội dung đều được render dưới dạng văn bản, không có HTML thô.
+- Nội dung tệp lịch `.ics` được tạo từ dữ liệu người dùng (được thoát ký tự theo RFC 5545).
+- Lỗ hổng trong các thư viện phụ thuộc.
 
 ## Phiên bản được hỗ trợ
 
 | Phiên bản | Được hỗ trợ |
 | --------- | ----------- |
-| 2.x       | ✅          |
-| 1.x       | ❌          |
+| 5.x       | ✅          |
+| < 5.0     | ❌          |
 
 ## Báo cáo lỗ hổng
 
@@ -35,17 +41,15 @@ Trong báo cáo, cố gắng nêu:
 
 ## Thời gian phản hồi
 
-Đây là một đồ án học tập do một người duy trì, nên không có cam kết SLA. Dù vậy, mục tiêu là:
+Đây là một dự án do một người duy trì, nên không có cam kết SLA. Dù vậy, mục tiêu là:
 
 - Xác nhận đã nhận báo cáo trong vòng **7 ngày**
 - Đánh giá và phản hồi hướng xử lý trong vòng **30 ngày**
 
-Nếu lỗ hổng được xác nhận, bạn sẽ được ghi nhận trong phần công bố bản vá — trừ khi bạn muốn
-ẩn danh.
-
 ## Lưu ý cho người dùng
 
-- Dữ liệu Blooom **không được mã hóa** và **không được sao lưu**. Xóa dữ liệu duyệt web là
-  mất hết.
-- Đừng lưu thông tin nhạy cảm (mật khẩu, giấy tờ tùy thân) vào phần Ghi Chú.
-- Tệp tải lên được lưu dưới dạng data URL trong `localStorage`, giới hạn khoảng 3 MB mỗi tệp.
+- Dữ liệu Blooom **không được mã hoá** và **không được sao lưu**. Xoá dữ liệu duyệt web là mất
+  hết; dùng nút "Tải dữ liệu" ở cuối trang để giữ một bản.
+- Trên máy dùng chung, người khác mở cùng trình duyệt sẽ thấy dữ liệu của bạn. Nút "Xoá tất cả"
+  ở cuối trang xoá sạch mọi thứ Blooom đã lưu.
+- Các con số sức khoẻ là ước tính phổ thông, không thay cho lời khuyên của bác sĩ.

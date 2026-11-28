@@ -1,0 +1,383 @@
+/* ===================================================================
+   Rooms: the full-screen frame every instrument opens in.
+   =================================================================== */
+
+.room {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-room);
+  color: var(--ink);
+  will-change: clip-path;
+}
+
+.room__veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.room.tone-light .room__veil {
+  background:
+    radial-gradient(
+      80% 55% at 50% 0%,
+      color-mix(in oklab, var(--accent) 18%, transparent),
+      transparent 62%
+    ),
+    linear-gradient(180deg, rgb(4 6 18 / 0.52), rgb(4 6 18 / 0.18) 42%, rgb(4 6 18 / 0.6));
+}
+
+.room.tone-dark .room__veil {
+  background:
+    radial-gradient(
+      80% 55% at 50% 0%,
+      color-mix(in oklab, var(--accent) 30%, transparent),
+      transparent 62%
+    ),
+    linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.3),
+      rgb(255 255 255 / 0.08) 42%,
+      rgb(255 255 255 / 0.34)
+    );
+}
+
+.room__scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: clip;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.room.is-closing .room__scroll {
+  animation: room-out 0.45s var(--ease-in) both;
+}
+
+@keyframes room-out {
+  to {
+    opacity: 0;
+    transform: translateY(-1.5rem);
+  }
+}
+
+.room__bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: max(0.9rem, env(safe-area-inset-top)) var(--gutter) 0.9rem;
+  pointer-events: none;
+}
+
+.room__bar > * {
+  pointer-events: auto;
+}
+
+.room__bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -1.5rem;
+  z-index: -1;
+  background: linear-gradient(180deg, var(--bar-fade), transparent);
+  pointer-events: none;
+}
+
+.room.tone-light {
+  --bar-fade: rgb(4 6 18 / 0.72);
+}
+
+.room.tone-dark {
+  --bar-fade: rgb(225 236 250 / 0.8);
+}
+
+.room__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.9rem;
+  padding: 0 1.15rem 0 0.9rem;
+  border-radius: var(--r-pill);
+  font-size: var(--step--1);
+  font-weight: 620;
+  color: var(--ink);
+  transition: transform 0.4s var(--ease-spring);
+}
+
+.room__back:hover {
+  transform: translateX(-3px);
+}
+
+.room__crumb {
+  padding: 0.55rem 1rem;
+  border-radius: var(--r-pill);
+  background: var(--glass);
+  font-size: var(--step--1);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.room__crumb-time {
+  color: var(--ink);
+  font-weight: 620;
+}
+
+.room__head,
+.room__body,
+.room__foot {
+  width: min(1180px, calc(100% - 2 * var(--gutter)));
+  margin-inline: auto;
+}
+
+.room__head {
+  margin-top: 5vh;
+  margin-bottom: 2.4rem;
+}
+
+.room__problem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.room__problem::before {
+  content: '';
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 14px var(--accent);
+}
+
+.room__title {
+  margin-top: 0.6rem;
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+  font-weight: 330;
+  font-size: clamp(3rem, 1.4rem + 6.4vw, 7.6rem);
+  line-height: 0.94;
+  letter-spacing: -0.048em;
+  outline: none;
+}
+
+.room__tagline {
+  max-width: 42rem;
+  margin-top: 1rem;
+  font-size: var(--step-1);
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.room__head > *,
+.room__body > * > * {
+  animation: room-in 1s var(--ease-out) both;
+}
+
+.room__head > :nth-child(1) {
+  animation-delay: 0.2s;
+}
+
+.room__head > :nth-child(2) {
+  animation-delay: 0.28s;
+}
+
+.room__head > :nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+.room__body > * > :nth-child(1) {
+  animation-delay: 0.42s;
+}
+
+.room__body > * > :nth-child(2) {
+  animation-delay: 0.5s;
+}
+
+.room__body > * > :nth-child(3) {
+  animation-delay: 0.58s;
+}
+
+.room__body > * > :nth-child(n + 4) {
+  animation-delay: 0.66s;
+}
+
+@keyframes room-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 2rem, 0);
+  }
+}
+
+.room__body {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.room__loading {
+  display: grid;
+  place-items: center;
+  min-height: 30vh;
+}
+
+.room__spinner {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  border: 2px solid var(--line-2);
+  border-top-color: var(--accent);
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.room__error {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  padding: 1.6rem;
+  border-radius: var(--r-lg);
+}
+
+.room__foot {
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+  margin-top: 3.5rem;
+  padding-bottom: max(3rem, env(safe-area-inset-bottom));
+}
+
+.room__next {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 1rem;
+  width: 100%;
+  padding: 1.4rem 1.6rem;
+  border-radius: var(--r-lg);
+  text-decoration: none;
+  transition:
+    transform 0.5s var(--ease-out),
+    border-color 0.4s;
+}
+
+.room__next:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in oklab, var(--accent) 60%, transparent);
+}
+
+.room__next-label {
+  grid-column: 1;
+  font-size: var(--step--1);
+  color: var(--ink-2);
+}
+
+.room__next-title {
+  grid-column: 1;
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+  font-size: var(--step-3);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.room__next-time {
+  color: var(--accent);
+  font-size: 0.55em;
+  letter-spacing: 0;
+  vertical-align: 0.35em;
+  margin-right: 0.2em;
+  font-variant-numeric: tabular-nums;
+}
+
+.room__next .icon {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: var(--accent);
+  transition: transform 0.5s var(--ease-out);
+}
+
+.room__next:hover .icon {
+  transform: translateX(4px);
+}
+
+.room.tone-dark .room__next-time,
+.room.tone-dark .room__next .icon {
+  color: var(--ink);
+}
+
+.room__home {
+  font-size: var(--step--1);
+  color: var(--ink-2);
+}
+
+/* ---------- Panels inside rooms ---------- */
+
+.panel {
+  display: grid;
+  align-content: start;
+  gap: 1.2rem;
+  min-width: 0;
+  padding: clamp(1.2rem, 0.9rem + 1.4vw, 2.1rem);
+  border-radius: var(--r-lg);
+}
+
+.panel__head {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.panel__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--step--2);
+  font-weight: 640;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.panel__kicker::before {
+  content: '';
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.panel__title {
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+  font-weight: 440;
+  font-size: var(--step-2);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.panel__aside {
+  font-size: var(--step--2);
+  color: var(--ink-3);
+}
+
+/* Big numbers share one voice across rooms. */
+.big-number {
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+  font-weight: 340;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+}
