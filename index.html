@@ -4,44 +4,42 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-    <title>Blooom: học tập trung hơn, nhớ lâu hơn</title>
+    <title>Blooom — Cho một ngày dễ thở hơn</title>
     <meta
       name="description"
-      content="Đồng hồ tập trung và thẻ nhớ tự nhắc ôn cho học sinh, sinh viên. Miễn phí, dùng thử không cần tài khoản."
+      content="Sáu khí cụ nhỏ cho đời sống hôm nay: giờ nào không khí sạch để ra ngoài, giá thật của món đồ tính bằng giờ làm, một phút thở để bình tĩnh, số ngày còn lại bên bố mẹ, gỡ rối suy nghĩ trước khi ngủ và giờ ngủ hợp lý. Miễn phí, không tài khoản."
     />
     <meta name="author" content="Viet Anh Ho" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://blooom-project.vercel.app/" />
 
-    <!-- Icons. %BASE_URL% keeps them resolving on every route and every host. -->
+    <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="%BASE_URL%favicon-32.png" sizes="32x32" type="image/png" />
-    <link rel="icon" href="%BASE_URL%icon-192.png" sizes="192x192" type="image/png" />
     <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
     <link rel="manifest" href="%BASE_URL%site.webmanifest" />
-    <meta name="theme-color" content="#f8f5ea" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#121008" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0b1026" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="apple-mobile-web-app-title" content="Blooom" />
     <meta name="mobile-web-app-capable" content="yes" />
 
-    <!-- Link previews (Facebook, Zalo, Messenger, X) -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Blooom" />
     <meta property="og:locale" content="vi_VN" />
-    <meta property="og:title" content="Blooom: học tập trung hơn, nhớ lâu hơn" />
+    <meta property="og:title" content="Blooom — Cho một ngày dễ thở hơn" />
     <meta
       property="og:description"
-      content="Đồng hồ tập trung và thẻ nhớ tự nhắc ôn cho học sinh, sinh viên."
+      content="Không khí, tiền bạc, hơi thở, gia đình, suy nghĩ và giấc ngủ: sáu khí cụ nhỏ dọc một ngày."
     />
     <meta property="og:url" content="https://blooom-project.vercel.app/" />
     <meta property="og:image" content="https://blooom-project.vercel.app/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Blooom: học tập trung hơn, nhớ lâu hơn" />
+    <meta property="og:image:alt" content="Blooom — Cho một ngày dễ thở hơn" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Blooom: học tập trung hơn, nhớ lâu hơn" />
+    <meta name="twitter:title" content="Blooom — Cho một ngày dễ thở hơn" />
     <meta
       name="twitter:description"
-      content="Đồng hồ tập trung và thẻ nhớ tự nhắc ôn cho học sinh, sinh viên."
+      content="Không khí, tiền bạc, hơi thở, gia đình, suy nghĩ và giấc ngủ: sáu khí cụ nhỏ dọc một ngày."
     />
     <meta name="twitter:image" content="https://blooom-project.vercel.app/og-image.png" />
 
@@ -51,104 +49,88 @@
         "@type": "WebApplication",
         "name": "Blooom",
         "url": "https://blooom-project.vercel.app/",
-        "description": "Đồng hồ tập trung và thẻ nhớ tự nhắc ôn cho học sinh, sinh viên.",
-        "applicationCategory": "EducationalApplication",
+        "description": "Sáu khí cụ nhỏ cho một ngày dễ thở hơn.",
+        "applicationCategory": "HealthApplication",
         "operatingSystem": "Any",
         "inLanguage": "vi-VN",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "VND" },
         "author": { "@type": "Person", "name": "Viet Anh Ho" },
         "featureList": [
-          "Đồng hồ tập trung",
-          "Thẻ nhớ tự nhắc ôn đúng lúc",
-          "Nhóm học theo môn",
-          "Lưu ảnh chụp vở và tệp PDF",
-          "Mục tiêu tuần, chuỗi ngày học và huy hiệu",
-          "So sánh hai cách học"
+          "Khung giờ ra ngoài theo bụi mịn, nhiệt độ cảm nhận, UV và mưa",
+          "Quy đổi giá tiền ra giờ làm việc, soát các gói đăng ký",
+          "Bài thở có hướng dẫn: thở dài sinh lý, thở hộp, 4-7-8, thở cộng hưởng",
+          "Ước tính số ngày còn lại bên người thân và lịch nhắc gọi điện",
+          "Gỡ rối suy nghĩ trước khi ngủ",
+          "Đường caffeine trong ngày và giờ ngủ theo chu kỳ"
         ]
       }
     </script>
 
     <!--
-      Pick the theme before first paint: the saved choice if there is one,
-      otherwise whatever the device prefers. src/lib/theme.js makes the same
-      decision, so the splash and the app never disagree.
-    -->
-    <script>
-      (function () {
-        var theme;
-        try {
-          theme = localStorage.getItem('blooom_theme');
-        } catch (e) {
-          /* Private mode can throw; fall through to the device preference. */
-        }
-        if (theme !== 'light' && theme !== 'dark') {
-          theme =
-            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-              ? 'dark'
-              : 'light';
-        }
-        document.documentElement.setAttribute('data-mode', theme);
-      })();
-    </script>
-
-    <!--
-      Splash shown until React has something to draw. Plain HTML and CSS, so
-      it appears before the app bundle arrives, and it removes itself through
-      `#root:not(:empty)` — no script needed.
+      Splash: the pre-dawn sky the WebGL scene opens on, painted in plain CSS so
+      it shows before any script arrives. The app adds .is-ready once the first
+      frame of the real sky is on screen, and the splash dissolves into it.
     -->
     <style>
       html {
-        background: #f8f5ea;
+        background: #070b1f;
       }
-      html[data-mode='dark'] {
-        background: #121008;
-      }
-      #app-splash {
+      #splash {
         position: fixed;
         inset: 0;
         z-index: 1000;
         display: grid;
         place-items: center;
-        background: #f8f5ea;
+        background:
+          radial-gradient(120% 60% at 50% 105%, #6b4a78 0%, rgba(107, 74, 120, 0) 60%),
+          linear-gradient(#050816 0%, #0d1435 55%, #2a2457 100%);
         transition:
-          opacity 0.3s ease,
-          visibility 0.3s;
+          opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+          visibility 0.9s;
       }
-      [data-mode='dark'] #app-splash {
-        background: #121008;
-      }
-      #root:not(:empty) + #app-splash {
+      .is-ready #splash {
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
       }
-      #app-splash img {
-        width: min(52vw, 220px);
-        height: auto;
-        animation: splash-breathe 1.6s ease-in-out infinite;
+      #splash i {
+        width: 18vmin;
+        height: 18vmin;
+        max-width: 140px;
+        max-height: 140px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 38% 34%,
+          #fff6e6 0%,
+          #ffc9a3 32%,
+          #f08a8a 64%,
+          rgba(240, 138, 138, 0) 72%
+        );
+        filter: blur(0.5px);
+        animation: splash-breathe 3.2s ease-in-out infinite;
       }
       @keyframes splash-breathe {
         50% {
-          opacity: 0.55;
-          transform: scale(0.98);
+          transform: scale(1.18);
+          opacity: 0.82;
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        #app-splash img {
+        #splash i {
           animation: none;
         }
       }
     </style>
   </head>
   <body>
-    <div id="root"></div>
-    <div id="app-splash" role="status" aria-label="Đang mở Blooom">
-      <img src="%BASE_URL%blooom-logo.png" alt="" width="459" height="152" />
-    </div>
-    <noscript
-      >Blooom cần JavaScript để chạy. Bạn hãy bật JavaScript trong trình duyệt nhé.</noscript
-    >
+    <div id="splash" role="status" aria-label="Đang mở Blooom"><i></i></div>
+    <div id="app"></div>
+    <noscript>
+      <p style="color: #f6f1e7; font: 18px/1.5 system-ui; padding: 24px">
+        Blooom cần JavaScript để vẽ bầu trời và chạy các khí cụ. Bạn hãy bật JavaScript nhé.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

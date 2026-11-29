@@ -8,7 +8,7 @@ body:
     attributes:
       label: Vấn đề bạn đang gặp
       description: Tính năng này giải quyết khó khăn gì? Bắt đầu từ vấn đề, không phải giải pháp.
-      placeholder: Tôi khó theo dõi mình đã học môn nào nhiều nhất trong tháng vì...
+      placeholder: Tôi hay quên uống nước khi trời nồm, vì...
     validations:
       required: true
 
@@ -16,7 +16,7 @@ body:
     id: solution
     attributes:
       label: Giải pháp bạn mong muốn
-      placeholder: Thêm bộ lọc theo tháng trong tab Hiệu Suất...
+      placeholder: Thêm vào Trời hôm nay một cảnh báo nồm ẩm...
     validations:
       required: true
 
@@ -25,15 +25,14 @@ body:
     attributes:
       label: Thuộc khu vực nào?
       options:
-        - Tổng Quan (Dashboard)
-        - Nhóm Học Tập
-        - Bộ Đếm Giờ (Pomodoro)
-        - Editor's Pick
-        - Hiệu Suất
-        - Ghi Chú
-        - Hệ thống thành tích (streak / XP / huy hiệu)
-        - Điều hướng / Phím tắt
-        - Khu vực mới hoàn toàn
+        - Hành trình một ngày (trang chủ, cuộn, bầu trời)
+        - Trời hôm nay
+        - Giá thật
+        - Thở
+        - Còn bao nhiêu lần
+        - Gỡ rối
+        - Đêm nay
+        - Một khí cụ mới hoàn toàn
     validations:
       required: true
 

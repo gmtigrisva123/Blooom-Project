@@ -1,34 +1,42 @@
 {
-  "name": "Blooom: học tập trung hơn, nhớ lâu hơn",
+  "name": "Blooom — Cho một ngày dễ thở hơn",
   "short_name": "Blooom",
-  "description": "Đồng hồ tập trung và thẻ nhớ tự nhắc ôn cho học sinh, sinh viên.",
+  "description": "Sáu khí cụ nhỏ cho đời sống hôm nay: không khí, giá thật của tiền, hơi thở, thời gian bên người thân, gỡ rối suy nghĩ và giấc ngủ.",
   "lang": "vi",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#f8f5ea",
-  "theme_color": "#f8f5ea",
-  "categories": ["education", "productivity"],
+  "orientation": "any",
+  "background_color": "#0b1026",
+  "theme_color": "#0b1026",
+  "categories": ["health", "lifestyle", "productivity"],
   "icons": [
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
+    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     {
       "src": "./icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Thở một phút",
+      "url": "./tho",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Trời hôm nay",
+      "url": "./troi",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Đêm nay",
+      "url": "./dem-nay",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
     }
   ]
 }

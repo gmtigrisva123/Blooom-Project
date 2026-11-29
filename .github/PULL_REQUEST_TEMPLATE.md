@@ -23,12 +23,12 @@ Closes #
 
 ## Đã kiểm tra
 
-- [ ] `npm run lint` không báo lỗi
-- [ ] `npm run build` chạy thành công
+- [ ] `npm run verify` xanh (lint, định dạng, test, build)
 - [ ] Đã thử trên desktop (1280px) **và** mobile (375px)
-- [ ] Đã thử ở cả giao diện sáng và tối
+- [ ] Đã cuộn qua các chặng bị ảnh hưởng, chữ luôn đọc được trên bầu trời
+- [ ] Đã thử khi bật "giảm chuyển động"
 - [ ] Console trình duyệt không có lỗi mới
-- [ ] Không phá vỡ tính năng nào đang có
+- [ ] Không gửi thêm dữ liệu người dùng ra khỏi trình duyệt
 
 ## Ghi chú thêm
 

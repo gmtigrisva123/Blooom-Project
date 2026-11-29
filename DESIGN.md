@@ -1,241 +1,127 @@
 ---
 version: alpha
 name: Blooom
-description: Cut paper for a study desk. Cream stock with a visible grain, card you can press, blue-black ink, and a week of study that grows as a garden.
+description: One day in one scroll. A living WebGL sky that keeps the hour of the page, glass instruments that float over it, and type that breathes.
 colors:
-  paper: 'oklch(97% 0.012 95)'
-  paper-2: 'oklch(94.5% 0.018 95)'
-  paper-3: 'oklch(91% 0.022 95)'
-  card: 'oklch(98.8% 0.007 95)'
-  ink: 'oklch(20% 0.014 255)'
-  ink-2: 'oklch(29% 0.014 255)'
-  muted: 'oklch(47% 0.014 255)'
-  rule: 'oklch(87% 0.016 95)'
-  edge: 'oklch(83% 0.04 88)'
-  accent: 'oklch(87% 0.175 96)'
-  accent-deep: 'oklch(72% 0.16 92)'
-  accent-ink: 'oklch(20% 0.014 255)'
-  accent-2: 'oklch(50% 0.17 250)'
-  accent-3: 'oklch(70% 0.2 22)'
-  mint: 'oklch(82% 0.15 152)'
-  mint-deep: 'oklch(48% 0.12 155)'
-  kraft: 'oklch(63% 0.085 62)'
-  sand: 'oklch(77% 0.1 76)'
-  sugar: 'oklch(89% 0.035 236)'
-  night: 'oklch(20% 0.014 255)'
-  night-ink: 'oklch(97% 0.012 95)'
-  error: 'oklch(52% 0.19 27)'
+  ink-night: '#f6f1e7'
+  ink-day: '#0e1222'
+  accent-troi: '#8be0ff'
+  accent-gia-that: '#ffd166'
+  accent-tho: '#7ef0d4'
+  accent-con-bao-nhieu: '#ffad8f'
+  accent-go-roi: '#c7b6ff'
+  accent-dem-nay: '#a9c1ff'
+  good: '#6fe3a1'
+  fair: '#ffd166'
+  poor: '#ffa25c'
+  bad: '#ff6b6b'
+  worse: '#c38bff'
+  worst: '#b0465a'
+  page-night: '#070b1f'
 typography:
   display:
-    fontFamily: Quicksand Variable
-    fontSize: 4.25rem
-    fontWeight: 700
-    lineHeight: 1.14
-    letterSpacing: -0.03em
-  section:
-    fontFamily: Quicksand Variable
-    fontSize: 3.5rem
-    fontWeight: 700
-    lineHeight: 1.14
-    letterSpacing: -0.03em
-  title:
-    fontFamily: Quicksand Variable
-    fontSize: 1.625rem
-    fontWeight: 700
-    lineHeight: 1.2
+    fontFamily: Fraunces (SOFT 100)
+    fontSize: clamp(3.1rem, min(8.8vw, 12.6svh), 9.6rem)
+    fontWeight: 330
+    lineHeight: 0.92
+    letterSpacing: -0.045em
+  chapter-title:
+    fontFamily: Fraunces (SOFT 100)
+    fontSize: clamp(2.05rem, 1rem + 2.9vw, 4.3rem)
+    fontWeight: 370
+    lineHeight: 1.03
+    letterSpacing: -0.032em
+  room-title:
+    fontFamily: Fraunces (SOFT 100)
+    fontSize: clamp(3rem, 1.4rem + 6.4vw, 7.6rem)
+    fontWeight: 330
+    lineHeight: 0.94
   lead:
-    fontFamily: Quicksand Variable
-    fontSize: 1.375rem
-    fontWeight: 500
-    lineHeight: 1.45
+    fontFamily: Bricolage Grotesque
+    fontSize: clamp(1.15rem, 1.06rem + 0.42vw, 1.4rem)
+    fontWeight: 420
+    lineHeight: 1.5
   body:
-    fontFamily: Quicksand Variable
-    fontSize: 1rem
-    fontWeight: 500
+    fontFamily: Bricolage Grotesque
+    fontSize: clamp(1rem, 0.96rem + 0.18vw, 1.1rem)
+    fontWeight: 420
     lineHeight: 1.55
   label:
-    fontFamily: Quicksand Variable
-    fontSize: 0.875rem
-    fontWeight: 700
-    lineHeight: 1.4
+    fontFamily: Bricolage Grotesque
+    fontSize: clamp(0.82rem, 0.79rem + 0.12vw, 0.9rem)
+    fontWeight: 560
 rounded:
-  input: 14px
-  stock: 16px
-  card: 24px
+  input: 12px
+  card: 18px
+  panel: 28px
   pill: 999px
-spacing:
-  3xs: 2px
-  2xs: 4px
-  xs: 8px
-  sm: 12px
-  md: 16px
-  lg: 24px
-  xl: 40px
-  2xl: 64px
-  3xl: 96px
-  4xl: 144px
-components:
-  button-primary:
-    backgroundColor: '{colors.accent}'
-    textColor: '{colors.accent-ink}'
-    rounded: '{rounded.stock}'
-    height: 48px
-    padding: 0 24px
-  button-secondary:
-    backgroundColor: '{colors.card}'
-    textColor: '{colors.ink}'
-    rounded: '{rounded.stock}'
-    height: 48px
-    padding: 0 24px
-  chip-selected:
-    backgroundColor: '{colors.ink}'
-    textColor: '{colors.paper}'
-    rounded: '{rounded.pill}'
-    height: 44px
-  input:
-    backgroundColor: '{colors.card}'
-    textColor: '{colors.ink}'
-    rounded: '{rounded.input}'
-    height: 48px
-  card:
-    backgroundColor: '{colors.card}'
-    textColor: '{colors.ink}'
-    rounded: '{rounded.card}'
-    padding: 24px
-  band-ink:
-    backgroundColor: '{colors.night}'
-    textColor: '{colors.night-ink}'
-  field-pear:
-    backgroundColor: '{colors.accent}'
-    textColor: '{colors.accent-ink}'
-  answer:
-    backgroundColor: '{colors.mint}'
-    textColor: '{colors.accent-ink}'
-    rounded: '{rounded.stock}'
-  page:
-    backgroundColor: '{colors.paper}'
-    textColor: '{colors.ink}'
-  sidebar:
-    backgroundColor: '{colors.paper-2}'
-    textColor: '{colors.ink-2}'
-  strip-track:
-    backgroundColor: '{colors.paper-3}'
-    rounded: '{rounded.pill}'
-  strip:
-    backgroundColor: '{colors.sand}'
-    rounded: '{rounded.pill}'
-  sticker:
-    backgroundColor: '{colors.accent-3}'
-    textColor: '{colors.accent-ink}'
-    rounded: '{rounded.pill}'
-  notice:
-    backgroundColor: '{colors.sugar}'
-    textColor: '{colors.ink}'
-    rounded: '{rounded.stock}'
-  link:
-    textColor: '{colors.accent-2}'
-  caption:
-    textColor: '{colors.muted}'
-  field-error:
-    textColor: '{colors.error}'
-  button-primary-edge:
-    backgroundColor: '{colors.accent-deep}'
-  button-secondary-edge:
-    backgroundColor: '{colors.edge}'
-  divider:
-    backgroundColor: '{colors.rule}'
-  garden-soil:
-    backgroundColor: '{colors.kraft}'
-  growth-line:
-    backgroundColor: '{colors.mint-deep}'
+motion:
+  ease-out: cubic-bezier(0.16, 1, 0.3, 1)
+  ease-in-out: cubic-bezier(0.65, 0, 0.35, 1)
+  ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1)
 ---
 
-## Overview
+# Blooom — hệ thống thiết kế
 
-Blooom is a study tool for Vietnamese high-school and university students: a focus timer, flashcards that come back just before they are forgotten, study groups, a file shelf, and a view of progress. The interface is in Vietnamese, in plain words, with no term a first-time visitor would have to look up.
+## Ý tưởng
 
-The visual world is **cut paper made by hand**. It was chosen because the Blooom wordmark is a crayon scribble on paper, and because the product's promise is growth by small daily repetition. Paper carries the first; a garden that grows with the week carries the second. The world is cheerful without turning childish: it is used by people revising for exams.
+Trang chủ là **một ngày trong một lần cuộn**. Không có nền phẳng: phía sau mọi thứ là một bầu trời WebGL sống, giờ của nó đi theo vị trí cuộn. Mỗi khí cụ nằm ở đúng giờ trong ngày người ta cần nó nhất, và khi mở ra, bầu trời chuyển sang giờ của khí cụ đó.
 
-Two modes share the system. The landing and sign-in pages **persuade**: they commit fully to the material (torn edges, a pear field, a sheet of ink). Inside the app the surfaces **operate**: the paper and the card-stock controls stay, the decoration steps back, and the one thing that grows is the week's garden.
+Ba nguyên tắc:
 
-The source of truth for every value below is `src/styles/tokens.css`. No colour or font is written anywhere else.
+1. **Bầu trời là nền, chữ là nhân vật.** Màu nền không bao giờ được viết cứng; chữ luôn đi kèm một "tông" (sáng hoặc tối) khớp với bầu trời phía sau.
+2. **Mọi chuyển động đều có nghĩa.** Bụi mịn tan khi trời sạch, thẻ giá lật thành giờ làm, quả cầu phồng theo nhịp thở, sợi chỉ rối được gỡ ra. Không có hoạt hình trang trí đơn thuần.
+3. **Nhẹ và riêng tư.** Không tài khoản, không theo dõi, không thư viện nặng.
 
-## Colors
+## Bầu trời (`src/gl/`)
 
-Paper is cream pulled toward pear (hue 95). Ink is blue-black (hue 255). No neutral is a pure grey and no surface is pure white or pure black.
+- `palette.js` giữ 16 mốc màu trong ngày (thiên đỉnh, giữa trời, chân trời, quầng sáng, lượng sao, lượng mây), viết bằng hex sRGB và trộn trong không gian tuyến tính.
+- `stage.js` là "chỉ đạo sân khấu": trang chủ và các phòng chỉ đặt **mục tiêu** (giờ, đường chân trời, quả cầu, bụi, độ lệch mặt trời/trăng); mỗi giá trị tự trôi về mục tiêu với tốc độ riêng, nên mọi thay đổi là một cú máy chứ không phải một cú cắt.
+- `sky.frag.glsl` vẽ: gradient, quầng mặt trời và trăng, mây vân (fbm cuộn miền), sao hai lớp kéo dài khi cuộn nhanh, đĩa mặt trời có lõi nóng, trăng đúng pha thật, biển phản chiếu có vệt nắng/vệt trăng lấp lánh, quả cầu thở (fresnel, óng ánh, vòng sóng), ánh sáng theo con trỏ, màn bụi, hạt film.
+- Tông chữ (`toneAt`) suy ra từ độ sáng của "giữa trời": trời sáng → mực tối, trời tối → mực sáng.
 
-Four accents, each with one job. They never blend into one another and never form a gradient.
+## Màu
 
-- **Pear (`accent`)** is the action: the primary button, the one pear field on a page, today's bar in a chart, a highlighter band behind one key value.
-- **Blue (`accent-2`)** is links and the focus ring.
-- **Coral (`accent-3`)** is one loud moment: the die-cut sticker that carries the offer.
-- **Mint (`mint`)** is growth: a remembered answer, an earned badge, a goal being met. `mint-deep` is the same idea where it must carry text or a thin line.
+| Vai trò            | Giá trị                                                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------------------------- |
+| Mực đêm / mực ngày | `#f6f1e7` / `#0e1222`                                                                                         |
+| Trời hôm nay       | `#8be0ff` — xanh trời                                                                                         |
+| Giá thật           | `#ffd166` — vàng                                                                                              |
+| Thở                | `#7ef0d4` — ngọc bạc hà                                                                                       |
+| Còn bao nhiêu lần  | `#ffad8f` — cam đèn lồng                                                                                      |
+| Gỡ rối             | `#c7b6ff` — tím oải hương                                                                                     |
+| Đêm nay            | `#a9c1ff` — xanh ánh trăng                                                                                    |
+| Mức AQI            | Tốt `#6fe3a1` · Trung bình `#ffd166` · Kém `#ffa25c` · Xấu `#ff6b6b` · Rất xấu `#c38bff` · Nguy hại `#b0465a` |
 
-Grounds come from the paper drawer: `kraft` and `sand` for strips and bars, `sugar` (blue sugar paper) for a mat or a quiet notice, `night` for a sheet of ink. `night` and `night-ink` do not flip between light and dark, so ink on pear stays ink in both.
+Mọi màu nhấn đủ sáng để mang chữ `#0e1222` (nút chính luôn là chữ tối trên nền nhấn). Mỗi vùng khai báo `tone-light` hoặc `tone-dark`; hai lớp này đặt cả biến (`--ink`, `--glass`, `--field`...) lẫn chính `color`, nên không thành phần nào cần biết mình đang ở trên trời sáng hay tối.
 
-Each school subject owns one hue (`--subject-*`) and keeps it in every tag and chart.
+## Chữ
 
-There is no violet and no lavender anywhere in the page's own design. The wordmark keeps its own crayon colours.
+- **Fraunces** bản "soft" (trục wght + SOFT=100): tiêu đề, số lớn, đồng hồ. In nghiêng cho đúng một cụm chữ cần nhấn trong mỗi tiêu đề.
+- **Bricolage Grotesque** (trục wght): giao diện và văn bản.
+- `src/styles/fonts.css` tự khai báo `@font-face` chỉ với hai phần latin + vietnamese, tránh việc phần latin-ext (trùng dải dấu tiếng Việt) bị tải thêm.
+- Dòng tiêu đề có vùng đệm trên/dưới để mặt nạ chuyển động không bao giờ cắt dấu chồng như "ễ", "ộ".
 
-Dark mode is a second rendering, not an inversion: paper drops to L 16, ink rises to L 94, accents lose a little chroma, and no hue moves.
+## Bề mặt
 
-## Typography
+- **Kính** (`.glass`): nền bán trong theo tông, viền sáng 1px, bóng mềm, `backdrop-filter: blur(18px) saturate(1.35)`. Ở mức chất lượng thấp nhất, blur tắt và nền đặc hơn.
+- **Panel** trong phòng: bo 28px, đệm co giãn. **Field**: nền `--field`, viền `--line`, viền nhấn khi focus.
+- **Nút chính**: viên thuốc màu nhấn, ánh quét khi rê chuột, nhún lò xo khi bấm.
 
-One family: **Quicksand**, self-hosted, variable. It stands in for the theme's original face, which has no Vietnamese glyphs. Its single-storey `a` and `g` give the page the look of an early reader's book.
+## Chuyển động
 
-- Display and headings: weight 700, tracking -0.03em, sentence case.
-- Body: weight 500, 16px inside the app and 17 to 22px for a lead paragraph.
-- Labels, tags, table heads and nav links are the same face one step smaller, sentence case, untracked. Never uppercase, never small caps, never monospace.
-- Display leading is 1.14 rather than the usual 1.02: Vietnamese stacks two marks above a vowel (ể, ậ, ỗ) and tighter leading clips them.
-- Figures that change (the timer, counts, hours) use tabular numerals.
-- A heading is one weight and one colour. No word inside it is picked out.
+- Một vòng khung hình (`engine/ticker.js`), thứ tự cố định: cuộn → cảnh → hạt → bầu trời.
+- Cảnh cuộn đo layout chỉ khi kích thước đổi; mỗi khung chỉ là phép tính + ghi `transform`/`opacity`.
+- Chặng (`landing/Chapter.jsx`) cao 2,8 màn hình, sân khấu ghim `sticky`; tiến trình cục bộ `l` chạy 0 → 1 trong lúc ghim, chữ vào khi `l` < 0,15 và ra khi `l` > 0,85.
+- Đường cong: `ease-out` cho mọi thứ xuất hiện, `ease-in-out` cho chuyển cảnh, `ease-spring` cho phản hồi chạm.
+- `prefers-reduced-motion`: không cuộn mượt, vật thể đứng ở tư thế nghỉ, chuyển cảnh còn 1ms, bầu trời đứng yên thời gian (vẫn đổi màu theo vị trí).
 
-## Layout
+## Bố cục
 
-- Landing: a container capped at 1440px with 64px gutters, a 12-column grid with a 32px gap, and 144px between sections. One idea to a screen: the hero is exactly the first screen, and the sections that carry a picture are one screen tall on a laptop.
-- App: a fixed 264px sidebar, a 72px top bar, and pages capped at 1120px. Below 1024px the sidebar gives way to a five-item tab bar.
-- Spacing only comes from the `--space-*` scale. Left and right content edges are equal.
-- A section is a head block and then its composition. About 80 words to a screen at most on the landing page.
+- Lưới 12 cột trên màn rộng; chữ và vật thể đổi bên ở mỗi chặng (phải, trái, phải...) để không bao giờ nằm đè mặt trời hay mặt trăng.
+- Dưới 900px: vật thể ở 40% trên của sân khấu, chữ bên dưới; câu "sự thật" phụ ẩn đi; vật thể bị cắt trong khung của nó.
+- Màn hình dọc: trăng tự dời lên góc trên bên phải.
 
-## Elevation & Depth
+## Viết chữ
 
-Light falls from the top left. Cards carry a soft shadow with an offset and a blur; cut sheets carry a stacked drop shadow that falls down and to the right. There are no glows, no coloured halos and no glass.
-
-Paper is generated, never a picture: a fine fractal grain and a long fibre, both SVG turbulence, sit under every paper, card and accent fill.
-
-A torn edge is a `clip-path` polygon drawn from seeded noise, with a pale fibre twin a pixel and a half behind it. The same seed always tears the same way.
-
-## Shapes
-
-Round everywhere: 24px for surfaces, 16px for card stock, 14px for inputs, a full pill for chips and tags. There is no square corner. There is never a card inside a card: one layer of containment, then rules and space.
-
-## Components
-
-- **Buttons are card stock.** They sit on a solid edge (5px large, 4px regular, 3px small). Hover raises the edge and lifts the button 2px; pressing collapses the edge to 1px and drops it. The spring easing belongs to the primary button only.
-- **One primary per view**, in pear. On the pear start sheet the primary inverts to ink, because pear on pear would vanish.
-- **A chosen pill is ink with paper type.** This holds for chips, segmented controls, the active page in the sidebar and the active search result.
-- **Inputs** are 48px tall with a constant 1px border. Focus is an instant 2px blue outline, never a border change.
-- **Progress is a strip of kraft paper**, scaled with `transform`, never resized. The timer is a number and a strip, not a ring.
-- **The garden** is growth set in type: one plot per day, a stem scaled to the minutes studied, and the letter `o` from the wordmark as the flower (an asterisk for a full hour). It is a chart of real data.
-- **Dialogs** are a centred card on a laptop and a bottom sheet on a phone.
-- **Toasts** are for failures and for effects nobody can see. Success is silent wherever the result is already on screen.
-- **Icons** come from one library (Lucide), inline at text colour, never in a coloured coin.
-
-## Motion
-
-- Entering and leaving use a strong ease-out (`--ease-snap`); nothing in the UI uses ease-in. UI transitions are 120 to 220ms; sheets and toasts up to 420ms.
-- Only `transform`, `translate`, `opacity`, `box-shadow` and colour are animated. Never `width`, `height`, `top` or `left`, and never `transition: all`.
-- The landing page has two authored moments and no others: the hero arrives once on load, and the memory chart draws itself when it is reached. Nothing fades in because the page scrolled.
-- Quick search opens with no animation, because it is opened all day.
-- Everything rests under `prefers-reduced-motion`, and nothing is hidden when scripts fail.
-
-## Do's and Don'ts
-
-- Do show the real product: the live flashcard in the hero and real captures of the app in the switcher.
-- Do say each fact once, in plain Vietnamese, with a verb on every button.
-- Don't invent a metric, a testimonial, a logo wall or a review.
-- Don't use an eyebrow above a heading, a label in capitals, a middle dot between meta items, an arrow glued to a link, or a decorative status dot.
-- Don't use em dashes in interface copy.
-- Don't use violet, a gradient between two accents, gradient text, a glow, or glass.
-- Don't put a card inside a card, an icon in a coloured coin, or an emoji in place of an icon.
-- Don't use a clean vector edge on a cut sheet, a square corner, or a shadow that falls up or left.
+Tiếng Việt có dấu, giọng nói chuyện, cụ thể bằng con số. Không thuật ngữ chưa giải thích, không con số bịa: mọi số liệu minh hoạ trên trang chủ đều được tính trực tiếp bằng chính các hàm trong `src/logic/`, và mọi nghiên cứu được nhắc tên đều có trích dẫn trong README.

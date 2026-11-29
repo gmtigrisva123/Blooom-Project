@@ -1,0 +1,149 @@
+.con {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.person {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.6rem;
+  padding: 0.4rem 1.05rem;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line-2);
+  font-weight: 600;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+
+.person.is-active {
+  background: var(--accent);
+  color: #1a0e08;
+  border-color: transparent;
+}
+
+.people__add {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-left: 0.4rem;
+}
+
+.con__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 1.25rem;
+}
+
+.con__big {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.con__num {
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+  font-weight: 330;
+  font-size: clamp(3.2rem, 2.2rem + 4vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.con__unit {
+  color: var(--ink-2);
+  font-size: var(--step-1);
+}
+
+.con__home {
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+  font-size: var(--step-1);
+  line-height: 1.4;
+}
+
+.dayfield {
+  --dot: #ffad8f;
+  --dot-extra: #ffe2a3;
+  width: 100%;
+  display: block;
+  max-height: 22rem;
+  animation: room-in 0.8s var(--ease-out) both;
+}
+
+.con__stats {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+}
+
+.con__stats strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.levers {
+  display: grid;
+  gap: 0.2rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--line);
+}
+
+.levers__title {
+  font-size: var(--step--1);
+  font-weight: 640;
+  color: var(--ink-2);
+  margin-bottom: 0.3rem;
+}
+
+.con__actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+}
+
+.action {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: var(--r-md);
+  background: var(--field);
+  border: 1px solid var(--line);
+}
+
+.action > .btn {
+  justify-self: start;
+}
+
+.action__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 640;
+}
+
+.con__note {
+  max-width: 62rem;
+  font-size: var(--step--1);
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+@media (max-width: 899px) {
+  .con__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

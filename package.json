@@ -1,23 +1,25 @@
 {
   "name": "blooom",
   "private": true,
-  "version": "4.0.0",
+  "version": "5.0.0",
   "type": "module",
-  "description": "Blooom: đồng hồ tập trung, thẻ nhớ tự nhắc ôn và nhóm học cho học sinh, sinh viên.",
+  "description": "Blooom: sáu khí cụ nhỏ cho một ngày dễ thở hơn — không khí, giá thật của tiền, hơi thở, thời gian bên người thân, gỡ rối suy nghĩ và giấc ngủ.",
   "keywords": [
-    "react",
+    "preact",
     "vite",
-    "study",
-    "focus-timer",
-    "flashcards",
-    "spaced-repetition",
-    "study-groups",
-    "education",
+    "webgl",
+    "wellbeing",
+    "air-quality",
+    "breathing",
+    "sleep",
+    "caffeine",
+    "personal-finance",
+    "local-first",
     "vietnamese"
   ],
   "author": "Viet Anh Ho",
   "license": "MIT",
-  "homepage": "https://gmtigrisva123.github.io/Blooom-Project/",
+  "homepage": "https://blooom-project.vercel.app/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/gmtigrisva123/Blooom-Project.git"
@@ -32,37 +34,27 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "test": "node --test",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "verify": "npm run lint && npm run format:check && npm run build"
+    "verify": "npm run lint && npm run format:check && npm test && npm run build"
   },
   "dependencies": {
-    "@fontsource-variable/quicksand": "^5.3.0",
-    "@gsap/react": "^2.1.2",
-    "@supabase/supabase-js": "^2.112.2",
-    "@vercel/analytics": "^2.0.1",
-    "@vercel/speed-insights": "^2.0.0",
-    "canvas-confetti": "^1.9.4",
-    "gsap": "^3.15.1",
-    "lucide-react": "^1.27.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "preact": "^11.2.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
-    "@types/react": "^18.3.18",
-    "@types/react-dom": "^18.3.5",
-    "@vitejs/plugin-react": "^6.0.4",
     "eslint": "^9.39.5",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.3",
-    "globals": "^17.8.0",
-    "prettier": "^3.9.6",
-    "vite": "^8.1.5"
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "vite": "^8.4.0"
   }
 }

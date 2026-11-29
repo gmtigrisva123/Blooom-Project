@@ -48,21 +48,13 @@ jobs:
         run: npm run build
         env:
           # Comes from actions/configure-pages, e.g. "/Blooom-Project/".
+          # Blooom has no backend and needs no secrets at build time.
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          # Khóa Supabase phải có mặt LÚC BUILD: Vite thay thế mọi biến VITE_*
-          # thành hằng số ngay trong bundle, nên đặt chúng ở đâu đó lúc chạy là
-          # quá muộn. Thiếu hai biến này thì bản deploy chỉ hiện màn hình hướng
-          # dẫn cấu hình.
-          #
-          # Khai báo ở Settings › Secrets and variables › Actions. Dùng khóa
-          # `anon public`; khóa `service_role` bỏ qua toàn bộ Row Level Security
-          # và sẽ bị nhúng thẳng vào JavaScript gửi tới trình duyệt.
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
       - name: Add SPA fallback
         # GitHub Pages has no server-side routing. Serving index.html for 404s
-        # means a deep link or a refresh still loads the app.
+        # means a deep link to an instrument (/tho, /dem-nay...) or a refresh
+        # still loads the app, which then opens the right room.
         run: cp dist/index.html dist/404.html
 
       - name: Upload Pages artifact

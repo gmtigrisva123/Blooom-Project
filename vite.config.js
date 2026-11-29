@@ -1,42 +1,75 @@
 import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
 
 /**
  * GitHub Pages serves the site from https://<user>.github.io/<repo>/, so the
  * production build needs that sub-path as its base. Dev stays on "/".
- * Override with BASE_PATH when deploying elsewhere (Netlify, Vercel, ...).
+ * Vercel (vercel.json) and the Lighthouse job override it with BASE_PATH=/.
  */
 const BASE_PATH = process.env.BASE_PATH ?? '/Blooom-Project/';
 
+/**
+ * Move the built stylesheet from <head> to the end of <body>. A stylesheet in
+ * the head blocks the first paint; at the end of the body it does not, so the
+ * inline splash (the pre-dawn sky) appears as soon as the HTML arrives. The
+ * app waits for the sheet itself before lifting the splash (src/main.jsx).
+ */
+function stylesAfterSplash() {
+  return {
+    name: 'blooom-styles-after-splash',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        const links = [];
+        const out = html.replace(
+          /[ \t]*<link rel="stylesheet"[^>]*href="[^"]+\.css"[^>]*>\n?/g,
+          (tag) => {
+            links.push(tag.trim().replace('<link ', '<link data-app-css '));
+            return '';
+          }
+        );
+        if (!links.length) return html;
+        return out.replace('</body>', `  ${links.join('\n    ')}\n  </body>`);
+      }
+    }
+  };
+}
+
 export default defineConfig(({ command, isPreview }) => ({
-  // `vite preview` runs as a "serve" command but hands back the built output,
-  // whose asset URLs already carry BASE_PATH — serving it from "/" would 404
-  // every chunk, so preview has to mirror the build.
+  // `vite preview` serves the built output, whose asset URLs already carry
+  // BASE_PATH, so preview has to mirror the build.
   base: command === 'build' || isPreview ? BASE_PATH : '/',
-  plugins: [react()],
+  plugins: [stylesAfterSplash()],
+
+  // Preact through Vite's built-in Oxc transform: no Babel, no React plugin.
+  // The automatic runtime imports `preact/jsx-runtime` on its own.
+  oxc: {
+    jsx: { runtime: 'automatic', importSource: 'preact' }
+  },
+  // The dev dependency scanner transforms JSX on its own and does not read
+  // `oxc`, so it needs the same import source.
+  optimizeDeps: {
+    rolldownOptions: {
+      transform: { jsx: { runtime: 'automatic', importSource: 'preact' } }
+    }
+  },
+
   server: {
-    // Honour PORT when provided, otherwise fall back to the usual 3000.
     port: Number(process.env.PORT) || 3000,
     open: false
   },
+
   build: {
     outDir: 'dist',
     sourcemap: false,
+    // Every room is a lazy chunk; the landing must stay small on its own.
+    chunkSizeWarningLimit: 160,
     rollupOptions: {
       output: {
-        // Keep vendor libraries in their own chunks so editing app code doesn't
-        // invalidate the browser cache for all of React on every deploy.
-        // Rolldown (the bundler behind Vite 8) only accepts the function form,
-        // so the grouping is expressed as module-id matching rather than a map.
+        // Preact changes far less often than the app, so it keeps its own
+        // long-lived cache entry across deploys.
         manualChunks(id) {
-          if (!id.includes('node_modules')) return;
-          // Must come before the React test — the name contains "react".
-          if (id.includes('lucide-react')) return 'icons';
-          if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return 'react';
-          // The database client and the animation library change far less often
-          // than the app, so each keeps its own long-lived cache entry.
-          if (id.includes('@supabase')) return 'supabase';
-          if (id.includes('gsap')) return 'motion';
+          if (id.includes('node_modules/preact')) return 'preact';
         }
       }
     }
