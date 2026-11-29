@@ -39,8 +39,30 @@
   --step-4: clamp(2.5rem, 1.6rem + 4.2vw, 5.4rem);
   --step-5: clamp(3.1rem, 1.3rem + 8.2vw, 9.6rem);
 
-  --gutter: clamp(1.1rem, 0.6rem + 2.4vw, 3rem);
+  --gutter: clamp(1.25rem, 0.5rem + 3vw, 4rem);
   --measure: 34rem;
+
+  /* Space: every gap, pad and offset on the landing is a step of an 8px grid. */
+  --sp-1: 0.5rem;
+  --sp-2: 1rem;
+  --sp-3: 1.5rem;
+  --sp-4: 2rem;
+  --sp-5: 2.5rem;
+  --sp-6: 3rem;
+  --sp-8: 4rem;
+  --sp-10: 5rem;
+  --sp-12: 6rem;
+  --sp-16: 8rem;
+
+  /* Editorial type for the landing. Large sizes are set tight and the
+     tracking loosens as the size falls; nothing below reads under 1.5. */
+  --t-display: clamp(2.75rem, 1.05rem + 6.6vw, 7.5rem);
+  --t-title: clamp(2rem, 1.2rem + 2.7vw, 3.75rem);
+  --t-figure: clamp(2.5rem, 1.6rem + 3vw, 4.5rem);
+  --t-lead: clamp(1.125rem, 1.04rem + 0.36vw, 1.375rem);
+  --t-body: clamp(1rem, 0.97rem + 0.14vw, 1.0625rem);
+  --t-label: 0.8125rem;
+  --t-micro: 0.75rem;
 
   --r-xs: 8px;
   --r-sm: 12px;
@@ -53,6 +75,12 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  /* A damped spring (stiffness 170, damping 18): one soft overshoot, then rest.
+     Browsers without linear() fall back to the bezier spring above. */
+  --spring: var(--ease-spring);
+
+  /* Film grain for glass and paper surfaces: one small tile of fractal noise. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 
   --dur-1: 160ms;
   --dur-2: 320ms;
@@ -71,6 +99,29 @@
   --bar-h: 4.25rem;
 }
 
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(
+      0,
+      0.007 1.2%,
+      0.027 2.4%,
+      0.113 5.2%,
+      0.223 7.8%,
+      0.598 15.8%,
+      0.79 20.5%,
+      0.923 25.2%,
+      1.003 31.7%,
+      1.035 36.3%,
+      1.046 42%,
+      1.041 47.2%,
+      1.012 61.6%,
+      1.002 69.4%,
+      0.998 80.4%,
+      1
+    );
+  }
+}
+
 /* Tones. A section declares which sky it sits on; everything inside reads
    these variables instead of fixed colours. Each tone also sets `color`,
    because an inherited colour would otherwise keep the parent's ink. The
@@ -82,14 +133,21 @@
   --ink-3: rgb(246 241 231 / 0.54);
   --line: rgb(255 255 255 / 0.16);
   --line-2: rgb(255 255 255 / 0.28);
-  --glass: rgb(9 12 30 / 0.42);
-  --glass-2: rgb(9 12 30 / 0.66);
-  --glass-hi: rgb(255 255 255 / 0.1);
-  --glass-edge: rgb(255 255 255 / 0.14);
+  --glass: rgb(12 16 34 / 0.46);
+  --glass-2: rgb(10 13 30 / 0.72);
+  --glass-hi: rgb(255 255 255 / 0.09);
+  --glass-edge: rgb(255 255 255 / 0.13);
+  /* The lit upper lip of a pane and the shade under its lower one. */
+  --glass-rim: rgb(255 255 255 / 0.3);
+  --glass-shade: rgb(0 0 0 / 0.28);
   --scrim: rgb(5 8 22 / 0.55);
   --field: rgb(255 255 255 / 0.08);
   --field-hi: rgb(255 255 255 / 0.14);
-  --shadow: 0 30px 80px -30px rgb(0 0 0 / 0.6);
+  /* Four stacked shadows: contact, near, body and ambient. A single blurred
+     drop reads as a sticker; depth comes from the layers disagreeing. */
+  --shadow:
+    0 1px 1px rgb(0 0 0 / 0.28), 0 4px 8px -2px rgb(0 0 0 / 0.26),
+    0 18px 36px -12px rgb(0 0 0 / 0.42), 0 56px 96px -32px rgb(0 0 0 / 0.55);
   --halo: 0 0 28px rgb(4 6 20 / 0.55);
   color-scheme: dark;
 }
@@ -104,14 +162,18 @@
   --ink-3: rgb(14 18 34 / 0.55);
   --line: rgb(14 18 34 / 0.13);
   --line-2: rgb(14 18 34 / 0.24);
-  --glass: rgb(255 255 255 / 0.46);
-  --glass-2: rgb(255 255 255 / 0.74);
-  --glass-hi: rgb(255 255 255 / 0.6);
-  --glass-edge: rgb(255 255 255 / 0.7);
+  --glass: rgb(255 255 255 / 0.5);
+  --glass-2: rgb(255 255 255 / 0.78);
+  --glass-hi: rgb(255 255 255 / 0.55);
+  --glass-edge: rgb(255 255 255 / 0.62);
+  --glass-rim: rgb(255 255 255 / 0.95);
+  --glass-shade: rgb(30 48 96 / 0.14);
   --scrim: rgb(255 255 255 / 0.5);
   --field: rgb(255 255 255 / 0.55);
   --field-hi: rgb(255 255 255 / 0.85);
-  --shadow: 0 30px 80px -34px rgb(20 30 70 / 0.45);
+  --shadow:
+    0 1px 1px rgb(20 34 72 / 0.1), 0 4px 8px -2px rgb(20 34 72 / 0.12),
+    0 18px 36px -12px rgb(20 34 72 / 0.2), 0 56px 96px -32px rgb(20 34 72 / 0.3);
   --halo: 0 0 28px rgb(255 255 255 / 0.35);
   color-scheme: light;
   color: var(--ink);
