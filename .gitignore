@@ -60,3 +60,6 @@ Thumbs.db
 # graphify: commit the graph, keep cache and machine-local files out
 graphify-out/cache/
 graphify-out/.graphify_*
+
+# Scratch worktrees used by parallel agent runs
+.claude/worktrees/
