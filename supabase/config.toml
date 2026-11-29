@@ -1,0 +1,30 @@
+# Cấu hình cho Supabase CLI (https://supabase.com/docs/guides/local-development).
+# Chỉ cần khi bạn dùng CLI: `supabase start` để chạy Supabase trên máy, hoặc
+# `supabase link` + `supabase db push` để đẩy bảng lên dự án trên mạng.
+# Blooom chỉ dùng phần cơ sở dữ liệu PostgreSQL của Supabase; đăng nhập, phiên
+# và quyền truy cập do máy chủ Blooom tự lo.
+
+project_id = "blooom"
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.seed]
+enabled = false
+
+[api]
+enabled = true
+port = 54321
+# Không mở bảng nào của Blooom qua REST API: chúng đã bật row level security
+# và không có policy nào, nên chỉ máy chủ Blooom (chủ sở hữu bảng) đọc được.
+schemas = ["public"]
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+# Blooom tự quản lý tài khoản (bảng users, sessions), không dùng Supabase Auth.
+enabled = false

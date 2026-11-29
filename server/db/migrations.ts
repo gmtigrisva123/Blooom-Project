@@ -140,6 +140,26 @@ export const MIGRATIONS: Migration[] = [
       )`,
       `create index usage_logs_user_idx on usage_logs (user_id, created_at)`
     ]
+  },
+  {
+    // Supabase publishes every table in the public schema through its REST
+    // API to anyone holding the project's anon key. Row level security with
+    // no policies closes that door: only the table owner (the role this
+    // server connects as) can read or write. Elsewhere it changes nothing.
+    id: '0003_row_level_security',
+    statements: [
+      'users',
+      'sessions',
+      'oauth_accounts',
+      'workspaces',
+      'rate_limits',
+      'records',
+      'record_revisions',
+      'record_tasks',
+      'ai_evaluations',
+      'usage_logs',
+      'schema_migrations'
+    ].map((table) => `alter table ${table} enable row level security`)
   }
 ];
 

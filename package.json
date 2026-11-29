@@ -19,6 +19,7 @@
     "drizzle",
     "postgresql",
     "pglite",
+    "supabase",
     "freellmapi",
     "ai-review"
   ],
@@ -40,6 +41,7 @@
     "dev:web": "vite",
     "dev:api": "tsx watch --clear-screen=false server/index.ts",
     "dev:ai-stub": "tsx scripts/fake-freellmapi.ts",
+    "supabase:sql": "tsx scripts/supabase-sql.ts",
     "build": "vite build",
     "build:server": "tsc -p tsconfig.server.json",
     "start": "node dist-server/server/index.js",

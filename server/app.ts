@@ -108,6 +108,9 @@ export async function bootstrap(
 ): Promise<{ app: App; deps: Deps; database: Database }> {
   const database = await openDatabase({
     databaseUrl: env.databaseUrl,
+    databaseSsl: env.databaseSsl,
+    databaseCaCert: env.databaseCaCert,
+    poolMax: env.databasePoolMax,
     pgliteDir: env.pgliteDir
   });
   const deps: Deps = {

@@ -49,6 +49,15 @@ const schema = z.object({
     .transform((value) => value === '1' || value === 'true'),
 
   DATABASE_URL: optional,
+  /**
+   * TLS to PostgreSQL. auto: encrypt Supabase hosts and honour sslmode in the
+   * URL; off; require (encrypt, do not verify); verify (check the certificate).
+   */
+  DATABASE_SSL: z.enum(['auto', 'off', 'require', 'verify']).default('auto'),
+  /** PEM root certificate for DATABASE_SSL=verify (Supabase publishes one). */
+  DATABASE_CA_CERT: optional,
+  /** Connections each server process may hold open. */
+  DATABASE_POOL_MAX: intFrom(10, 1, 100),
   /** Where the embedded database keeps its files when DATABASE_URL is unset. */
   PGLITE_DIR: z.string().default('.data/pglite'),
   SESSION_TTL_DAYS: intFrom(30, 1, 365),
@@ -90,6 +99,9 @@ export interface Env {
   basePath: string;
   trustProxy: boolean;
   databaseUrl: string | undefined;
+  databaseSsl: 'auto' | 'off' | 'require' | 'verify';
+  databaseCaCert: string | undefined;
+  databasePoolMax: number;
   pgliteDir: string;
   sessionTtlDays: number;
   ai: {
@@ -136,6 +148,9 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
     basePath,
     trustProxy: e.TRUST_PROXY,
     databaseUrl: e.DATABASE_URL,
+    databaseSsl: e.DATABASE_SSL,
+    databaseCaCert: e.DATABASE_CA_CERT,
+    databasePoolMax: e.DATABASE_POOL_MAX,
     pgliteDir: e.PGLITE_DIR,
     sessionTtlDays: e.SESSION_TTL_DAYS,
     ai: {
