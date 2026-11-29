@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { timeTogether } from '../../logic/life.js';
 import { formatNumber } from '../../logic/format.js';
-import { Pane, Range } from '../Pane.jsx';
+import { Pane, Range, figure } from '../Pane.jsx';
 
 const DAYS_PER_VISIT = 5;
 /** The grid holds a visit a month for the longest span the sliders allow. */
@@ -16,7 +16,7 @@ export function VisitsDemo() {
   const rest = total % COLS;
 
   return (
-    <Pane label={`Bố mẹ ${age} tuổi · mỗi lần về ${DAYS_PER_VISIT} ngày`} class="visits">
+    <Pane label={`Mỗi lần về ${DAYS_PER_VISIT} ngày`} class="visits">
       <p class="figure">
         <span class="figure__label">Bạn còn khoảng</span>
         <span class="figure__value">
@@ -27,12 +27,10 @@ export function VisitsDemo() {
         {rows > 0 && <i class="dots__rows" style={{ '--rows': rows }} />}
         {rest > 0 && <i class="dots__rows" style={{ '--rows': 1, '--cols-on': rest }} />}
       </div>
-      <p class="caption">
-        Mỗi chấm là một lần gặp. Cộng lại chừng {formatNumber(Math.round(t.days))} ngày.
-      </p>
+      <p class="caption">Chừng {formatNumber(Math.round(t.days))} ngày bên nhau.</p>
       <Range
         label="Mỗi năm về"
-        text={`${visits} lần`}
+        text={`${figure(visits)} lần`}
         value={visits}
         min={1}
         max={12}

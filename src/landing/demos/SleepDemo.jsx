@@ -15,9 +15,9 @@ export function SleepDemo() {
   const calm = caffeine <= SLEEP_THRESHOLD;
 
   return (
-    <Pane label="Cà phê phin 7:30 · trà sữa 15:00" class="sleep">
+    <Pane label="Cà phê 7:30, trà sữa 15:00" class="sleep">
       <p class="figure">
-        <span class="figure__label">Dậy lúc {formatClock(wake)} thì nên ngủ lúc</span>
+        <span class="figure__label">Nên ngủ lúc</span>
         <span class="figure__value">{formatClock(ideal.bed)}</span>
       </p>
       <ol class="cycles" role="list">
@@ -30,7 +30,7 @@ export function SleepDemo() {
               ))}
             </span>
             <span class="cycles__note">
-              {formatNumber(o.sleepHours, 1)} giờ · {o.label}
+              {formatNumber(o.sleepHours, 1)} giờ{o === ideal ? ` · ${o.label}` : ''}
             </span>
           </li>
         ))}
@@ -46,8 +46,7 @@ export function SleepDemo() {
       />
       <p class="readout" style={{ '--band': calm ? 'var(--good)' : 'var(--poor)' }}>
         <i class="readout__dot" aria-hidden="true" />
-        Lúc đó còn <strong>{caffeine} mg</strong> caffeine ·{' '}
-        {calm ? 'đủ thấp để dễ ngủ' : 'vẫn cao, dễ trằn trọc'}
+        Còn <strong>{caffeine} mg</strong> caffeine · {calm ? 'dễ ngủ' : 'vẫn cao'}
       </p>
     </Pane>
   );

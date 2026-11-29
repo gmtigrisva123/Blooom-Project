@@ -7,7 +7,7 @@ import { Pane } from '../Pane.jsx';
 
 const SIGH = patternById('sigh');
 const LENGTH = cycleLength(SIGH);
-const LABELS = ['Hít vào bằng mũi', 'Hít thêm một hơi', 'Thở ra thật chậm', 'Nghỉ'];
+const LABELS = ['Hít vào', 'Hít thêm', 'Thở ra chậm', 'Nghỉ'];
 
 /**
  * The physiological sigh, running on the same timeline the Thở room uses.
@@ -46,13 +46,17 @@ export function BreathDemo() {
   });
 
   return (
-    <Pane label="Thở dài sinh lý · một nhịp 10 giây" note="Thử ngay" class="breath">
+    <Pane label="Một nhịp 10 giây" note="Thử ngay" class="breath">
       <div class="lens" ref={root}>
         <span class="lens__halo" ref={halo} aria-hidden="true" />
         <span class="lens__ring" aria-hidden="true" />
         <span class="lens__glass" ref={lens} aria-hidden="true" />
-        <p class="lens__label" aria-live="off">
-          {LABELS[phase]}
+        <p class="lens__labels">
+          {LABELS.map((label, i) => (
+            <span key={label} class={i === phase ? 'is-on' : ''} aria-hidden={i !== phase}>
+              {label}
+            </span>
+          ))}
         </p>
       </div>
       <div class="breath__foot">

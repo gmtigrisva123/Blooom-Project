@@ -59,7 +59,7 @@ export function AirDemo() {
         ))}
       </div>
       <Range
-        label="Kéo để xem từng giờ"
+        label="Kéo xem từng giờ"
         text={formatClock(hour)}
         value={hour}
         min={0}
@@ -68,7 +68,7 @@ export function AirDemo() {
       />
       <p class="readout" style={{ '--band': band.color }}>
         <i class="readout__dot" aria-hidden="true" />
-        Bụi mịn AQI <strong>{at.aqi}</strong> · {band.label} · cảm nhận {Math.round(at.feels)}°
+        AQI <strong>{at.aqi}</strong> · {band.label} · {Math.round(at.feels)}°
       </p>
     </Pane>
   );

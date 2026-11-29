@@ -34,10 +34,6 @@ if (!startSky(canvas, { onFirstFrame: skyShown })) {
   skyShown();
 }
 
-render(<App />, document.getElementById('app'));
-initScroll();
-initScenes();
-
 // The production stylesheet loads after the splash (see vite.config.js); the
 // @font-face rules live in it, so fonts can only be awaited once it is in.
 const sheet = document.querySelector('link[data-app-css]');
@@ -49,19 +45,33 @@ const styles =
         sheet.addEventListener('error', resolve, { once: true });
       });
 
-// Reveal once the styles, the sky and the type are all in, so the splash
-// dissolves straight into the finished first frame. Never wait forever.
+// Each family is split into a latin and a vietnamese file by unicode-range,
+// and a browser only fetches the ranges it is asked to draw. Asking with a
+// sample that needs both brings in every file the page will use.
+const SAMPLE = 'Aa Ăă Ễễ Ộộ Ưư Đđ 0123';
 const fonts = styles.then(() =>
   document.fonts
-    ? Promise.all([
-        document.fonts.load('400 1em Fraunces'),
-        document.fonts.load('italic 400 1em Fraunces'),
-        document.fonts.load('400 1em Bricolage')
-      ])
+    ? Promise.all(
+        ['400 1em Fraunces', 'italic 400 1em Fraunces', '400 1em Bricolage'].map((font) =>
+          document.fonts.load(font, SAMPLE).catch(() => null)
+        )
+      )
     : null
 );
-Promise.race([Promise.all([skyReady, styles, fonts]), wait(4000)]).then(() =>
-  root.classList.add('is-ready')
-);
+
+// Mount only once the type is in, so the very first layout is the final one:
+// no fallback-font frame, no reflow when the real faces arrive (CLS stays 0).
+// The splash covers the wait, and a slow connection is never held hostage.
+const mounted = Promise.race([fonts, wait(2500)]).then(() => {
+  render(<App />, document.getElementById('app'));
+  initScroll();
+  initScenes();
+});
+
+// Reveal once the page is laid out and the sky has drawn, so the splash
+// dissolves straight into the finished first frame. Never wait forever.
+Promise.race([Promise.all([skyReady, mounted]), wait(4000)])
+  .then(() => mounted)
+  .then(() => root.classList.add('is-ready'));
 
 if (import.meta.env.DEV) window.__sky = sky;

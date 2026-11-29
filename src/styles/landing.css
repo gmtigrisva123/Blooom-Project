@@ -296,6 +296,8 @@
   align-items: center;
   min-height: 100svh;
   padding: var(--sp-16) var(--gutter);
+  /* The pool of shade behind the copy may reach past the page edge. */
+  overflow-x: clip;
   color: var(--ink);
   transition: color 0.6s;
 }
@@ -484,11 +486,30 @@
 
 /* ---------- Pane: the glass a preview sits in ---------- */
 
+.pane-wrap {
+  position: relative;
+  width: min(100%, 30rem);
+}
+
+/* The shadow the pane casts: one blurred slab, rasterised once, that only
+   ever moves. fx/light.js slides it away from wherever the sun is. */
+.pane-shade {
+  position: absolute;
+  inset: 5% 4% 3%;
+  border-radius: var(--r-lg);
+  background: rgb(6 10 28 / 0.55);
+  filter: blur(32px);
+  opacity: 0.4;
+  transform: translate3d(0, 1rem, 0);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
 .pane {
   container-type: inline-size;
+  position: relative;
   display: grid;
   gap: var(--sp-3);
-  width: min(100%, 30rem);
   margin: 0;
   padding: var(--sp-3);
   border-radius: var(--r-lg);
@@ -500,8 +521,47 @@
     box-shadow 0.6s;
 }
 
+/* The lit edge. A ring one pixel wide is cut out of a rotating wedge of
+   light, so the highlight runs round the rim to face the sun. */
+.pane__rim {
+  position: absolute;
+  inset: -1px;
+  overflow: hidden;
+  border-radius: inherit;
+  padding: 1px;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.pane__rim i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 180%;
+  aspect-ratio: 1;
+  margin: -90% 0 0 -90%;
+  background: conic-gradient(
+    from 0deg,
+    rgb(255 255 255 / 0.95),
+    rgb(255 255 255 / 0.25) 40deg,
+    rgb(255 255 255 / 0) 80deg,
+    rgb(255 255 255 / 0) 280deg,
+    rgb(255 255 255 / 0.25) 320deg,
+    rgb(255 255 255 / 0.95)
+  );
+  opacity: 0.6;
+  will-change: transform, opacity;
+}
+
 @media (max-width: 999px) {
-  .pane {
+  .pane-wrap {
     width: 100%;
   }
 }
@@ -509,6 +569,10 @@
 @media (max-width: 420px) {
   .pane {
     padding: var(--sp-2);
+    border-radius: var(--r-md);
+  }
+
+  .pane-shade {
     border-radius: var(--r-md);
   }
 }
@@ -542,6 +606,19 @@
 
 .pane .seg {
   justify-self: start;
+}
+
+/* On the narrowest phones the three choices share the row evenly. */
+@container (max-width: 19rem) {
+  .pane .seg {
+    justify-self: stretch;
+  }
+
+  .pane .seg__opt {
+    flex: 1 1 0;
+    padding-inline: 0.375rem;
+    font-size: var(--t-micro);
+  }
 }
 
 .pane .seg__pill {
@@ -644,6 +721,7 @@
 .range__value {
   font-weight: 640;
   font-variant-numeric: tabular-nums;
+  white-space: pre;
   color: var(--ink);
 }
 
@@ -850,17 +928,33 @@
   will-change: transform;
 }
 
-.lens__label {
+/* The four cues are stacked in one cell and cross-fade; swapping the text
+   itself would move it, and nothing on this page is allowed to shift. */
+.lens__labels {
   position: relative;
-  max-width: 9em;
+  display: grid;
+  place-items: center;
   font-family: var(--font-display);
   font-variation-settings: 'SOFT' 100;
   font-size: 1.25rem;
   line-height: 1.25;
   letter-spacing: -0.015em;
   text-align: center;
-  text-wrap: balance;
   text-shadow: var(--halo);
+}
+
+.lens__labels > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translate3d(0, 0.375rem, 0);
+  transition:
+    opacity 0.5s var(--ease-out),
+    transform 0.8s var(--spring);
+}
+
+.lens__labels > span.is-on {
+  opacity: 1;
+  transform: none;
 }
 
 .breath__foot {
@@ -1039,6 +1133,8 @@
   min-height: 100svh;
   padding: var(--sp-16) var(--gutter) var(--sp-5);
   color: var(--ink);
+  /* The small print sits over the water, moon-glitter and all: burn it in. */
+  background: linear-gradient(0deg, rgb(4 8 22 / 0.72), rgb(4 8 22 / 0) 46%);
 }
 
 .closing__inner {
@@ -1078,7 +1174,7 @@
 .index__row {
   position: relative;
   display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 1.1fr) auto;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
   align-items: baseline;
   column-gap: var(--sp-3);
   padding: var(--sp-3) 0;
@@ -1124,12 +1220,6 @@
 
 .index__row:hover .index__title {
   transform: translate3d(0.5rem, 0, 0);
-}
-
-.index__ask {
-  font-size: var(--t-body);
-  line-height: 1.5;
-  color: var(--ink-2);
 }
 
 .index__go {
@@ -1240,8 +1330,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       'time go'
-      'title go'
-      'ask go';
+      'title go';
     row-gap: 0.125rem;
     padding: var(--sp-2) 0;
   }
@@ -1251,10 +1340,6 @@
   }
   .index__title {
     grid-area: title;
-  }
-  .index__ask {
-    grid-area: ask;
-    font-size: var(--t-label);
   }
   .index__go {
     grid-area: go;

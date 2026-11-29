@@ -77,7 +77,9 @@ export function createLook() {
     night: 0,
     sunDeg: 0,
     /** Sun in the frame: u, v in 0..1 (v up) and 0..1 for how much of it is in view. */
-    sunScreen: { u: 0.5, v: 0.5, seen: 0 },
+    sunScreen: { u: 0.5, v: 0.5, seen: 0, front: true },
+    /** Moon in the frame, for the light it throws on the interface. */
+    moonScreen: { u: 0.5, v: 0.5, front: true },
     /** How bright the finished picture is (0..1) left, right and top of frame. */
     backdropL: 0,
     backdropR: 0,
@@ -200,7 +202,12 @@ export function frameLook(look, p) {
   const inFrame = Math.min(proj.u, 1 - proj.u, proj.v, 1 - proj.v);
   look.sunScreen.u = proj.u;
   look.sunScreen.v = proj.v;
+  look.sunScreen.front = proj.front;
   look.sunScreen.seen = proj.front ? smooth(-0.3, 0.04, inFrame) * smooth(-2, 1, sunDeg) : 0;
+  project(cam, look.moonDir, proj);
+  look.moonScreen.u = proj.u;
+  look.moonScreen.v = proj.v;
+  look.moonScreen.front = proj.front;
   return look;
 }
 

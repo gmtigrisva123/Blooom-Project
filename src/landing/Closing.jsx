@@ -97,7 +97,6 @@ export function Closing() {
               >
                 <span class="index__time">{it.time}</span>
                 <span class="index__title">{it.title}</span>
-                <span class="index__ask">{it.ask}</span>
                 <Icon name="arrowUpRight" size={20} class="index__go" />
               </a>
             </li>
@@ -115,18 +114,17 @@ export function Closing() {
           <div class="colophon__credits">
             <Logo class="colophon__logo" />
             <p>
-              Mã nguồn mở (MIT), làm tại Việt Nam.{' '}
+              Mã nguồn mở (MIT) trên{' '}
               <a href="https://github.com/gmtigrisva123/Blooom-Project" rel="noopener">
                 GitHub
               </a>
             </p>
             <p class="colophon__small">
-              Thời tiết từ{' '}
+              Thời tiết:{' '}
               <a href="https://open-meteo.com/" rel="noopener">
                 Open-Meteo
               </a>{' '}
-              (CC BY 4.0), không khí từ CAMS. Số liệu sức khoẻ là ước tính, không thay lời
-              khuyên của bác sĩ. © 2026 Viet Anh Ho.
+              (CC BY 4.0), CAMS. Số liệu sức khoẻ chỉ là ước tính. © 2026 Viet Anh Ho.
             </p>
           </div>
         </footer>

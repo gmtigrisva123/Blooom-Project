@@ -68,7 +68,7 @@ export function Hero() {
     <section ref={ref} class="hero tone-light" id="top" aria-labelledby="hero-title">
       <div class="hero__stage">
         <div class="hero__copy">
-          <p class="hero__eyebrow">Miễn phí · Không cần tài khoản</p>
+          <p class="hero__eyebrow">Miễn phí · Không tài khoản</p>
           <h1 class="hero__title" id="hero-title">
             Cho một ngày <em>dễ thở</em> hơn.
           </h1>

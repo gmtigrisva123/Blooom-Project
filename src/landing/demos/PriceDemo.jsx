@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { hourlyRate, priceInHours, workSpan } from '../../logic/money.js';
 import { formatVnd, formatVndShort, formatNumber } from '../../logic/format.js';
 import { Segmented } from '../../ui/controls.jsx';
-import { Pane, Range } from '../Pane.jsx';
+import { Pane, Range, figure } from '../Pane.jsx';
 import { SAMPLE_JOB, SAMPLE_PRICES } from '../samples.js';
 
 const ITEMS = SAMPLE_PRICES.map((p) => ({ value: p.id, label: p.name }));
@@ -19,7 +19,7 @@ export function PriceDemo() {
   const days = hours / 8;
 
   return (
-    <Pane label={`Lương ${income} triệu · 44 giờ mỗi tuần`} class="price">
+    <Pane label="Làm 44 giờ mỗi tuần" class="price">
       <Segmented options={ITEMS} value={item} onChange={setItem} size="sm" />
       <p class="figure">
         <span class="figure__label">{formatVnd(price)} là</span>
@@ -36,10 +36,10 @@ export function PriceDemo() {
           />
         ))}
       </div>
-      <p class="caption">Mỗi ô là một ngày làm việc tám tiếng.</p>
+      <p class="caption">Mỗi ô là một ngày công.</p>
       <Range
         label="Lương mỗi tháng"
-        text={`${income} triệu`}
+        text={`${figure(income)} triệu`}
         value={income}
         min={6}
         max={40}

@@ -73,6 +73,5 @@ export const SAMPLE_CAFFEINE = [
 export const SAMPLE_WORRIES = [
   'Hạn nộp bài thứ Hai',
   'Tiền nhà tháng này',
-  'Câu nói lỡ lời hồi chiều',
-  'Nó có giận mình không?'
+  'Câu lỡ lời hồi chiều'
 ];

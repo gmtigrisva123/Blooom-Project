@@ -35,7 +35,7 @@ export const CHAPTERS = [
         Hôm nay, <em>giờ nào</em> thở được?
       </>
     ),
-    line: 'Bụi mịn, nắng và mưa theo từng giờ, gom lại thành một khung giờ đẹp để ra ngoài.',
+    line: 'Bụi mịn, nắng và mưa từng giờ, gom thành một khung giờ đẹp.',
     cta: 'Xem trời hôm nay',
     Demo: AirDemo
   },
@@ -49,7 +49,7 @@ export const CHAPTERS = [
         Món này tốn <em>mấy giờ làm</em>?
       </>
     ),
-    line: 'Nhập lương một lần. Từ đó mọi mức giá hiện ra bằng giờ làm việc của chính bạn.',
+    line: 'Nhập lương một lần. Mọi mức giá hiện ra bằng giờ làm của bạn.',
     cta: 'Quy ra giờ làm',
     Demo: PriceDemo
   },
@@ -67,7 +67,7 @@ export const CHAPTERS = [
         Một phút để <em>bình tĩnh lại</em>.
       </>
     ),
-    line: 'Hít vào hai nhịp, thở ra thật chậm. Vòng tròn dẫn nhịp, bạn chỉ việc thở theo.',
+    line: 'Hít vào hai nhịp, thở ra thật chậm. Vòng tròn dẫn nhịp cho bạn.',
     cta: 'Bắt đầu thở',
     Demo: BreathDemo
   },
@@ -84,7 +84,7 @@ export const CHAPTERS = [
         Còn <em>bao nhiêu lần</em> gặp bố mẹ?
       </>
     ),
-    line: 'Tính từ tuổi bố mẹ và số lần bạn về mỗi năm. Con số thường nhỏ hơn ta nghĩ.',
+    line: 'Tính từ tuổi bố mẹ và số lần bạn về mỗi năm.',
     cta: 'Đếm cho nhà mình',
     Demo: VisitsDemo
   },
@@ -98,7 +98,7 @@ export const CHAPTERS = [
         Đầu còn rối? <em>Trút ra đã.</em>
       </>
     ),
-    line: 'Viết hết ra, tách việc làm được khỏi điều cần buông. Đầu nhẹ rồi mới ngủ.',
+    line: 'Viết hết ra, tách việc làm được khỏi điều cần buông.',
     cta: 'Gỡ rối đêm nay',
     Demo: UntangleDemo
   },
@@ -116,7 +116,7 @@ export const CHAPTERS = [
         Ngủ lúc nào để <em>mai dậy khoẻ</em>?
       </>
     ),
-    line: 'Chọn giờ phải dậy. Blooom lùi lại theo từng chu kỳ 90 phút và báo lượng caffeine còn trong người.',
+    line: 'Chọn giờ phải dậy, Blooom lùi lại theo từng chu kỳ 90 phút.',
     cta: 'Tính giờ ngủ',
     Demo: SleepDemo
   }
