@@ -1,0 +1,810 @@
+/*
+ * The review canvas: diagnostic cards on the darker surface beside the note.
+ * Light is the only decoration here, and it means something — it gathers
+ * where the AI is at work and settles where the answer is.
+ */
+
+.insight {
+  display: grid;
+  align-content: start;
+  gap: var(--s-3);
+  max-width: 600px;
+  margin: 0 auto;
+  padding: var(--s-5) var(--s-5) var(--s-16);
+}
+
+.insight .card {
+  padding: var(--s-4);
+}
+
+.insight__block {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-2) 2px 0;
+  animation: card-in var(--d-4) var(--spring) both;
+}
+
+.insight__block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 26px;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---------- The sun ---------- */
+
+.sun {
+  width: 150px;
+  height: auto;
+  flex: none;
+  overflow: visible;
+}
+
+.sun--lg {
+  width: 220px;
+}
+
+.sun__body {
+  transition: transform 1100ms var(--spring);
+}
+
+.sun__disc {
+  opacity: var(--sun-lit, 1);
+  transition: opacity var(--d-4) ease;
+}
+
+.sun__halo {
+  opacity: calc(0.35 + var(--sun-lit, 0) * 0.65);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity var(--d-4) ease;
+}
+
+.sun__wake {
+  opacity: calc(var(--sun-lit, 0) * 1.1 - 0.25);
+  transition: opacity var(--d-4) ease;
+}
+
+/* Reading: nothing has risen yet, and the light under the line breathes. */
+.sun.is-thinking .sun__halo {
+  animation: sun-breathe 3.2s ease-in-out infinite;
+}
+
+.sun.is-thinking .sun__horizon {
+  animation: horizon-breathe 3.2s ease-in-out infinite;
+}
+
+@keyframes sun-breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes horizon-breathe {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.spark__line {
+  stroke: var(--dawn);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.spark__dot {
+  fill: var(--dawn);
+}
+
+/* ---------- Verdict ---------- */
+
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  overflow: hidden;
+  border-color: var(--line-2);
+}
+
+.insight .verdict {
+  padding: var(--s-3) var(--s-5) var(--s-3) var(--s-3);
+}
+
+.verdict__glow {
+  position: absolute;
+  inset: -40% 45% -40% -20%;
+  background: radial-gradient(closest-side, var(--dawn-glow), transparent);
+  opacity: 0.5;
+  pointer-events: none;
+  transition: opacity var(--d-4) ease;
+}
+
+.verdict[data-band='none'] .verdict__glow,
+.verdict[data-band='mo'] .verdict__glow {
+  opacity: 0.2;
+}
+
+.verdict[data-band='sang-to'] .verdict__glow {
+  opacity: 0.85;
+}
+
+.is-live .verdict__glow {
+  animation: glow-breathe 3.2s ease-in-out infinite;
+}
+
+@keyframes glow-breathe {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+.verdict__read {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.verdict__score {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+  font-size: 3.5rem;
+  font-weight: 360;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  /* Wide enough for "100": the layout never moves as the number counts. */
+  min-width: 2.2ch;
+}
+
+.verdict__dash {
+  color: var(--ink-4);
+  letter-spacing: 0.02em;
+}
+
+.verdict__max {
+  font-size: var(--t-small);
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+.verdict__band {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--t-lead);
+  font-weight: 500;
+  color: var(--dawn);
+}
+
+.verdict[data-band='none'] .verdict__band {
+  color: var(--ink-3);
+}
+
+.verdict__delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 20px;
+  padding: 0 7px 0 4px;
+  border-radius: var(--r-pill);
+  font-size: var(--t-small);
+  font-weight: 600;
+}
+
+.verdict__delta.is-up {
+  background: var(--ok-wash);
+  color: var(--ok);
+}
+
+.verdict__delta.is-down {
+  background: var(--bad-wash);
+  color: var(--bad);
+}
+
+.verdict__delta.is-down svg {
+  transform: rotate(180deg);
+}
+
+.verdict__meaning {
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: var(--t-ui);
+  line-height: 1.45;
+}
+
+.verdict__trend {
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+}
+
+/* ---------- Progress while the AI works ---------- */
+
+.progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-3);
+  border: 1px solid var(--dawn-line);
+  background: var(--dawn-wash);
+  animation: card-in var(--d-4) var(--spring) both;
+}
+
+.progress__steps {
+  display: grid;
+  gap: 6px;
+}
+
+.progress__step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-3);
+  transition: color var(--d-2) ease;
+}
+
+.progress__step.is-now {
+  color: var(--ink-1);
+  font-weight: 500;
+}
+
+.progress__step.is-done {
+  color: var(--ink-2);
+}
+
+.progress__mark {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--dawn);
+}
+
+.progress__mark i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-4);
+}
+
+.progress__step.is-now .progress__mark i {
+  background: var(--dawn);
+  box-shadow: 0 0 0 4px var(--dawn-wash);
+  animation: dot-breathe 1.6s ease-in-out infinite;
+}
+
+@keyframes dot-breathe {
+  0%,
+  100% {
+    transform: scale(0.8);
+    box-shadow: 0 0 0 2px var(--dawn-wash);
+  }
+  50% {
+    transform: scale(1.15);
+    box-shadow: 0 0 0 6px var(--dawn-wash);
+  }
+}
+
+.progress__wait {
+  grid-column: 1 / -1;
+  color: var(--ink-2);
+  font-size: var(--t-small);
+}
+
+.progress__stop {
+  margin: -4px -8px 0 0;
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  border-radius: 1px;
+  background: var(--dawn);
+  animation: caret 900ms steps(2, start) infinite;
+}
+
+@keyframes caret {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* ---------- Notices ---------- */
+
+.insight__stale {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--line-3);
+  color: var(--ink-2);
+  font-size: var(--t-ui);
+  animation: card-in var(--d-4) var(--spring) both;
+}
+
+.insight__stale > span {
+  flex: 1;
+}
+
+.problem {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+  background: var(--warn-wash);
+  animation: card-in var(--d-4) var(--spring) both;
+}
+
+.problem > svg {
+  margin-top: 1px;
+  color: var(--warn);
+}
+
+.problem__text {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--t-body);
+  line-height: 1.5;
+}
+
+.problem__when {
+  color: var(--ink-2);
+  font-size: var(--t-small);
+}
+
+.problem__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ---------- Summary ---------- */
+
+.insight__verdict-text {
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+  font-size: 1.1875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -0.008em;
+  text-wrap: pretty;
+}
+
+/* ---------- Criteria ---------- */
+
+.criteria {
+  display: grid;
+  border-radius: var(--r-3);
+  background: var(--bg-card);
+  border: 1px solid var(--line-1);
+  box-shadow: inset 0 1px 0 var(--spec);
+  overflow: hidden;
+}
+
+.criterion + .criterion {
+  border-top: 1px solid var(--line-1);
+}
+
+.criterion__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(64px, 1fr) 3ch 14px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  transition: background-color var(--d-1) ease;
+}
+
+.criterion__head:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.criterion__head:disabled {
+  cursor: default;
+}
+
+.criterion__label {
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.criterion__bar {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-2);
+  overflow: hidden;
+}
+
+.criterion__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--dawn-lo), var(--dawn));
+  transform-origin: left center;
+  transition: transform 900ms var(--ease-out);
+}
+
+.criterion[data-band='mo'] .criterion__fill {
+  background: var(--ink-3);
+}
+
+.criterion.is-busy .criterion__bar {
+  background: linear-gradient(90deg, var(--line-1), var(--dawn-line), var(--line-1));
+  background-size: 220% 100%;
+  animation: skel 1.4s ease-in-out infinite;
+}
+
+.criterion__score {
+  text-align: right;
+  font-weight: 600;
+}
+
+.criterion.is-busy .criterion__score {
+  color: var(--ink-4);
+}
+
+.criterion.is-outdated .criterion__score,
+.criterion.is-outdated .criterion__label {
+  color: var(--ink-3);
+}
+
+.criterion.is-outdated .criterion__fill {
+  background: var(--ink-3);
+}
+
+.criterion__chev {
+  color: var(--ink-4);
+  transition: transform var(--d-3) var(--spring);
+}
+
+.criterion__head[aria-expanded='true'] .criterion__chev {
+  transform: rotate(180deg);
+}
+
+.criterion__body {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 2px 14px 14px;
+  animation: reveal var(--d-3) var(--ease-out) both;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.criterion__q {
+  color: var(--ink-3);
+  font-size: var(--t-small);
+}
+
+.criterion__note {
+  font-size: var(--t-body);
+  line-height: 1.55;
+}
+
+.criterion__old {
+  color: var(--warn);
+  font-size: var(--t-small);
+}
+
+.criterion__body .btn {
+  margin-top: 4px;
+}
+
+/* ---------- Strengths and gaps ---------- */
+
+.insight__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-3);
+  animation: card-in var(--d-4) var(--spring) both;
+}
+
+.points {
+  display: grid;
+  align-content: start;
+  gap: var(--s-2);
+}
+
+.points ul {
+  display: grid;
+  gap: 8px;
+}
+
+.points li {
+  display: flex;
+  gap: 8px;
+  font-size: var(--t-body);
+  line-height: 1.5;
+}
+
+.points li svg {
+  margin-top: 3px;
+}
+
+.points--ok li svg,
+.points--ok .label {
+  color: var(--ok);
+}
+
+.points--warn li svg,
+.points--warn .label {
+  color: var(--warn);
+}
+
+/* ---------- Next steps ---------- */
+
+.steps {
+  display: grid;
+  border-radius: var(--r-3);
+  background: var(--bg-card);
+  border: 1px solid var(--line-1);
+  box-shadow: inset 0 1px 0 var(--spec);
+}
+
+.steps__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 10px 8px 14px;
+}
+
+.steps__item + .steps__item {
+  border-top: 1px solid var(--line-1);
+}
+
+.steps__n {
+  flex: none;
+  width: 1.2em;
+  color: var(--ink-3);
+  font-size: var(--t-small);
+}
+
+.steps__text {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--t-body);
+  line-height: 1.45;
+}
+
+.steps__added {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 4px;
+  color: var(--ok);
+  font-size: var(--t-small);
+  font-weight: 500;
+  white-space: nowrap;
+  animation: pop var(--d-4) var(--spring) both;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+/* ---------- Rewrites ---------- */
+
+.rewrite {
+  display: grid;
+  gap: 10px;
+}
+
+.rewrite + .rewrite {
+  margin-top: var(--s-2);
+}
+
+.rewrite__diff {
+  font-size: var(--t-body);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.rewrite__sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-4);
+  font-size: var(--t-body);
+  line-height: 1.6;
+}
+
+.rewrite__sides > div {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+
+.rewrite__sides > div:first-child p {
+  color: var(--ink-3);
+}
+
+.rewrite__why {
+  color: var(--ink-3);
+  font-size: var(--t-small);
+}
+
+.rewrite__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rewrite__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 4px;
+  color: var(--ok);
+  font-size: var(--t-small);
+  font-weight: 500;
+}
+
+.rewrite__gone {
+  color: var(--ink-3);
+  font-size: var(--t-small);
+}
+
+.rewrite.is-applied {
+  border-color: color-mix(in srgb, var(--ok) 30%, transparent);
+}
+
+.insight__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-3) 2px 0;
+  color: var(--ink-3);
+  font-size: var(--t-small);
+}
+
+/* ---------- Before the first review ---------- */
+
+.insight__blank {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-3);
+  padding: var(--s-6) var(--s-2) 0;
+  text-align: center;
+}
+
+.insight__blank-title {
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+  font-size: var(--t-h3);
+  font-weight: 440;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+.insight__blank-text {
+  max-width: 40ch;
+  color: var(--ink-2);
+  font-size: var(--t-body);
+  line-height: 1.6;
+}
+
+.insight__blank-text em {
+  font-style: normal;
+  color: var(--dawn);
+  font-weight: 500;
+}
+
+.insight__lens {
+  width: 100%;
+  display: grid;
+  margin: var(--s-2) 0;
+  border-radius: var(--r-3);
+  background: var(--bg-card);
+  border: 1px solid var(--line-1);
+  box-shadow: inset 0 1px 0 var(--spec);
+  text-align: left;
+}
+
+.insight__lens li {
+  display: flex;
+  gap: 12px;
+  padding: 10px 14px;
+  line-height: 1.4;
+}
+
+.insight__lens li + li {
+  border-top: 1px solid var(--line-1);
+}
+
+.insight__lens-n {
+  color: var(--ink-3);
+  font-size: var(--t-small);
+  line-height: 1.6;
+}
+
+.insight__lens strong {
+  display: block;
+  font-weight: 500;
+}
+
+.insight__lens-q {
+  display: block;
+  color: var(--ink-3);
+  font-size: var(--t-small);
+}
+
+.insight__hint {
+  color: var(--ink-3);
+  font-size: var(--t-small);
+  max-width: 44ch;
+}
+
+@media (max-width: 640px) {
+  .insight {
+    padding: var(--s-4) var(--s-4) var(--s-12);
+  }
+
+  .insight__pair,
+  .rewrite__sides {
+    grid-template-columns: 1fr;
+  }
+
+  .sun {
+    width: 116px;
+  }
+
+  .sun--lg {
+    width: 190px;
+  }
+
+  .verdict__score {
+    font-size: 2.75rem;
+  }
+
+  .criterion__head {
+    grid-template-columns: minmax(0, 1.4fr) minmax(48px, 0.8fr) 3ch 14px;
+    min-height: 48px;
+  }
+}

@@ -12,6 +12,18 @@ import { scrollToY, scroll } from '../engine/scroll.js';
 
 const DIGITS = '0123456789'.split('');
 
+/** The workspace needs the API server; static-only builds leave it out. */
+const WORKSPACE = import.meta.env.VITE_WORKSPACE !== 'off';
+
+/** Left behind by the workspace on this origin; saves asking the server. */
+function knownSignedIn() {
+  try {
+    return localStorage.getItem('blooom-ws:signed-in') === '1';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * The journey clock: four odometer wheels that roll to whatever hour the sky
  * is showing. Written straight to the DOM from the frame loop; it never
@@ -66,6 +78,7 @@ function useSkyTone(ref, enabled = true) {
 export function Header({ menuOpen, onMenu, hidden }) {
   const ref = useRef(null);
   useSkyTone(ref);
+  const signedIn = knownSignedIn();
   const toTop = (e) => {
     e.preventDefault();
     if (location.pathname !== BASE) navigate('');
@@ -80,20 +93,34 @@ export function Header({ menuOpen, onMenu, hidden }) {
         <Icon name="sun" size={16} class="bar__clock-icon" />
         <Clock />
       </div>
-      <button
-        type="button"
-        class="bar__menu glass"
-        aria-expanded={menuOpen}
-        aria-controls="menu"
-        aria-label={menuOpen ? 'Đóng danh sách công cụ' : 'Mở danh sách sáu công cụ'}
-        onClick={onMenu}
-      >
-        <span class="bar__menu-label">{menuOpen ? 'Đóng' : 'Sáu công cụ'}</span>
-        <span class={`burger ${menuOpen ? 'is-open' : ''}`} aria-hidden="true">
-          <i />
-          <i />
-        </span>
-      </button>
+      <div class="bar__end">
+        {WORKSPACE && (
+          <a
+            class="bar__account glass"
+            href={`${BASE}app`}
+            aria-label={signedIn ? 'Mở không gian của bạn' : 'Đăng nhập vào không gian của bạn'}
+          >
+            <Icon name="user" size={18} />
+            <span class="bar__account-label">
+              {signedIn ? 'Không gian của bạn' : 'Đăng nhập'}
+            </span>
+          </a>
+        )}
+        <button
+          type="button"
+          class="bar__menu glass"
+          aria-expanded={menuOpen}
+          aria-controls="menu"
+          aria-label={menuOpen ? 'Đóng danh sách công cụ' : 'Mở danh sách sáu công cụ'}
+          onClick={onMenu}
+        >
+          <span class="bar__menu-label">{menuOpen ? 'Đóng' : 'Sáu công cụ'}</span>
+          <span class={`burger ${menuOpen ? 'is-open' : ''}`} aria-hidden="true">
+            <i />
+            <i />
+          </span>
+        </button>
+      </div>
     </header>
   );
 }
@@ -246,7 +273,8 @@ export function Menu({ open, onClose }) {
             <Icon name="refresh" size={16} /> Về đầu ngày
           </button>
           <span class="menu__note">
-            <Icon name="lock" size={16} /> Không tài khoản · Dữ liệu ở lại trong máy bạn
+            <Icon name="lock" size={16} /> Sáu công cụ không cần tài khoản · Dữ liệu ở lại trong
+            máy bạn
           </span>
         </div>
       </div>

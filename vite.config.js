@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 /**
@@ -6,6 +7,40 @@ import { defineConfig } from 'vite';
  * Vercel (vercel.json) and the Lighthouse job override it with BASE_PATH=/.
  */
 const BASE_PATH = process.env.BASE_PATH ?? '/Blooom-Project/';
+
+/**
+ * The workspace (accounts, notes, AI reviews) needs the API server next to
+ * it. A purely static host such as GitHub Pages builds with
+ * VITE_WORKSPACE=off: app.html is left out and the landing page hides its
+ * sign-in links.
+ */
+const WORKSPACE = process.env.VITE_WORKSPACE !== 'off';
+
+/** Paths that belong to the workspace app (app.html) rather than the landing. */
+const WORKSPACE_ROUTE = /^(?:app(?:\/.*)?|dang-nhap|dang-ky)\/?$/;
+
+/**
+ * In dev and preview, serve app.html for every workspace route, the way
+ * vercel.json and server/index.ts do in production.
+ */
+function workspaceRoutes() {
+  const rewrite = (base) => (req, _res, next) => {
+    const [path, query = ''] = (req.url ?? '').split('?');
+    if (path.startsWith(base) && WORKSPACE_ROUTE.test(path.slice(base.length))) {
+      req.url = `${base}app.html${query ? `?${query}` : ''}`;
+    }
+    next();
+  };
+  return {
+    name: 'blooom-workspace-routes',
+    configureServer(server) {
+      server.middlewares.use(rewrite(server.config.base));
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(rewrite(server.config.base));
+    }
+  };
+}
 
 /**
  * Move the built stylesheet from <head> to the end of <body>. A stylesheet in
@@ -19,7 +54,9 @@ function stylesAfterSplash() {
     apply: 'build',
     transformIndexHtml: {
       order: 'post',
-      handler(html) {
+      handler(html, ctx) {
+        // Only the landing has the inline splash this trick exists for.
+        if (!ctx.filename.endsWith('index.html')) return html;
         const links = [];
         const out = html.replace(
           /[ \t]*<link rel="stylesheet"[^>]*href="[^"]+\.css"[^>]*>\n?/g,
@@ -67,7 +104,11 @@ export default defineConfig(({ command, isPreview }) => ({
   // `vite preview` serves the built output, whose asset URLs already carry
   // BASE_PATH, so preview has to mirror the build.
   base: command === 'build' || isPreview ? BASE_PATH : '/',
-  plugins: [leanShaders(), stylesAfterSplash()],
+  plugins: [leanShaders(), stylesAfterSplash(), ...(WORKSPACE ? [workspaceRoutes()] : [])],
+
+  resolve: {
+    alias: { '@shared': fileURLToPath(new URL('./shared', import.meta.url)) }
+  },
 
   // Preact through Vite's built-in Oxc transform: no Babel, no React plugin.
   // The automatic runtime imports `preact/jsx-runtime` on its own.
@@ -83,8 +124,17 @@ export default defineConfig(({ command, isPreview }) => ({
   },
 
   server: {
-    port: Number(process.env.PORT) || 3000,
-    open: false
+    port: Number(process.env.WEB_PORT) || 3000,
+    open: false,
+    // The browser talks to one origin; /api is handed to the API server.
+    proxy: {
+      '/api': { target: process.env.API_PROXY_TARGET ?? 'http://localhost:8787' }
+    }
+  },
+  preview: {
+    proxy: {
+      '/api': { target: process.env.API_PROXY_TARGET ?? 'http://localhost:8787' }
+    }
   },
 
   build: {
@@ -93,6 +143,8 @@ export default defineConfig(({ command, isPreview }) => ({
     // Every room is a lazy chunk; the landing must stay small on its own.
     chunkSizeWarningLimit: 160,
     rollupOptions: {
+      // Two pages: the landing (index.html) and the workspace (app.html).
+      input: WORKSPACE ? { main: 'index.html', app: 'app.html' } : { main: 'index.html' },
       output: {
         // Preact changes far less often than the app, so it keeps its own
         // long-lived cache entry across deploys.

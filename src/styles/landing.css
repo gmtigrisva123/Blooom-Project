@@ -1309,6 +1309,10 @@
   margin-top: var(--sp-2);
 }
 
+.colophon__workspace {
+  margin-top: var(--sp-2);
+}
+
 .colophon__logo {
   margin-bottom: var(--sp-1);
   color: var(--ink);

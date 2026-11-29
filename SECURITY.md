@@ -2,19 +2,44 @@
 
 ## Phạm vi
 
-Blooom chạy hoàn toàn trong trình duyệt. Không có máy chủ riêng, không có tài khoản, không có
-dịch vụ phân tích. Dữ liệu người dùng (người thân, suy nghĩ đã trút, đồ uống trong ngày, gói
-đăng ký...) nằm trong `localStorage` của chính trình duyệt đó, dưới tiền tố `blooom:`.
+Blooom có hai phần, với hai cách giữ dữ liệu khác nhau.
 
-Kết nối mạng duy nhất ngoài việc tải trang là của khí cụ **Trời hôm nay**: nó gửi vĩ độ và kinh
-độ (làm tròn ba chữ số) tới `api.open-meteo.com`, `air-quality-api.open-meteo.com` và — khi bạn
-tìm địa điểm — từ khoá tìm kiếm tới `geocoding-api.open-meteo.com`. Không gửi kèm tên, email
-hay mã định danh nào.
+### Sáu công cụ (trang chủ)
 
-Những vấn đề vẫn đáng quan tâm:
+Chạy hoàn toàn trong trình duyệt. Không tài khoản, không dịch vụ phân tích. Dữ liệu người dùng (người thân, suy nghĩ đã trút, đồ uống trong ngày, gói đăng ký...) nằm trong `localStorage` của chính trình duyệt đó, dưới tiền tố `blooom:`.
 
-- Cross-site scripting (XSS) qua nội dung người dùng nhập (tên người thân, suy nghĩ, tên gói
-  đăng ký). Mọi nội dung đều được render dưới dạng văn bản, không có HTML thô.
+Kết nối mạng duy nhất ngoài việc tải trang là của khí cụ **Trời hôm nay**: nó gửi vĩ độ và kinh độ (làm tròn ba chữ số) tới `api.open-meteo.com`, `air-quality-api.open-meteo.com` và — khi bạn tìm địa điểm — từ khoá tìm kiếm tới `geocoding-api.open-meteo.com`. Không gửi kèm tên, email hay mã định danh nào.
+
+### Không gian làm việc (`/app`)
+
+Có tài khoản và có máy chủ. Những gì rời khỏi trình duyệt:
+
+| Dữ liệu                                                   | Đi đâu                                                                                                                                   |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Tên, email, mật khẩu                                      | Máy chủ Blooom. Mật khẩu chỉ được lưu dưới dạng băm scrypt (N=2¹⁵, r=8, p=3) kèm muối riêng.                                             |
+| Ghi chép, việc cần làm, bản lưu trước khi sửa             | Cơ sở dữ liệu của máy chủ, gắn với tài khoản.                                                                                            |
+| Tiêu đề và nội dung **một** ghi chép, khi bấm nhận xét    | Gateway `freellmapi` do người vận hành cấu hình, rồi tới một nhà cung cấp AI mà gateway chọn. Không gửi kèm tên, email hay mã tài khoản. |
+| Tên model, số token, thời gian, mã lỗi của mỗi lần gọi AI | Bảng `usage_logs` của máy chủ (không chứa nội dung ghi chép).                                                                            |
+
+Người vận hành một bản Blooom cần biết: nhà cung cấp AI nào thực sự nhận nội dung là do cấu hình `freellmapi` của họ quyết định, và điều khoản của từng tầng miễn phí có thể cho phép dùng dữ liệu để huấn luyện.
+
+Các lớp bảo vệ đang có:
+
+- **Phiên đăng nhập**: mã ngẫu nhiên 256 bit trong cookie `HttpOnly`, `SameSite=Lax`, và `Secure` + tiền tố `__Host-` khi chạy trên HTTPS. Cơ sở dữ liệu chỉ lưu SHA-256 của mã. Đổi mật khẩu sẽ đăng xuất mọi thiết bị khác.
+- **Chống giả mạo yêu cầu (CSRF)**: mọi yêu cầu thay đổi dữ liệu phải có `Origin` trùng với chính trang; `Sec-Fetch-Site: cross-site` bị từ chối.
+- **Phân quyền**: mọi truy vấn đều ràng theo chủ sở hữu không gian. Dữ liệu của người khác trả về `404`, không phải `403`, để không lộ là nó tồn tại.
+- **Giới hạn tần suất** (lưu trong cơ sở dữ liệu): đăng nhập sai theo email và theo IP, đăng ký theo IP, số lượt nhận xét mỗi giờ theo tài khoản.
+- **Dò email**: đăng nhập trả cùng một lỗi và tốn cùng thời gian dù email có tồn tại hay không. Riêng trang đăng ký có báo "email này đã có tài khoản" — một đánh đổi có chủ ý để người dùng không bị kẹt.
+- **Chèn lệnh vào lời nhắc (prompt injection)**: ghi chép được bọc trong thẻ dữ liệu và model được dặn bỏ qua mọi mệnh lệnh bên trong. Đầu ra của model được kiểm tra lại (tiêu chí, khoảng điểm, độ dài, câu trích có thật) và luôn hiển thị dưới dạng văn bản thuần.
+- **Rời đi**: tải toàn bộ dữ liệu về một tệp JSON, hoặc xoá tài khoản — xoá theo dây chuyền mọi không gian, ghi chép, nhận xét, việc cần làm, phiên và nhật ký.
+
+Chưa có, và nên biết trước khi dùng cho dữ liệu nhạy cảm: xác minh email, quên mật khẩu, xác thực hai lớp, mã hoá nội dung ghi chép khi lưu, và tiêu đề Content-Security-Policy.
+
+### Những vấn đề đáng quan tâm
+
+- Cross-site scripting (XSS) qua nội dung người dùng nhập hoặc qua câu trả lời của AI. Mọi nội dung đều được render dưới dạng văn bản, không có HTML thô.
+- Vượt quyền giữa các tài khoản (đọc hoặc sửa ghi chép, việc cần làm, nhận xét của người khác).
+- Bỏ qua phiên đăng nhập, cố định phiên, giả mạo yêu cầu.
 - Nội dung tệp lịch `.ics` được tạo từ dữ liệu người dùng (được thoát ký tự theo RFC 5545).
 - Lỗ hổng trong các thư viện phụ thuộc.
 
@@ -22,8 +47,8 @@ Những vấn đề vẫn đáng quan tâm:
 
 | Phiên bản | Được hỗ trợ |
 | --------- | ----------- |
-| 5.x       | ✅          |
-| < 5.0     | ❌          |
+| 6.x       | ✅          |
+| < 6.0     | ❌          |
 
 ## Báo cáo lỗ hổng
 
@@ -48,8 +73,6 @@ Trong báo cáo, cố gắng nêu:
 
 ## Lưu ý cho người dùng
 
-- Dữ liệu Blooom **không được mã hoá** và **không được sao lưu**. Xoá dữ liệu duyệt web là mất
-  hết; dùng nút "Tải dữ liệu" ở cuối trang để giữ một bản.
-- Trên máy dùng chung, người khác mở cùng trình duyệt sẽ thấy dữ liệu của bạn. Nút "Xoá tất cả"
-  ở cuối trang xoá sạch mọi thứ Blooom đã lưu.
-- Các con số sức khoẻ là ước tính phổ thông, không thay cho lời khuyên của bác sĩ.
+- Dữ liệu của **sáu công cụ** không được mã hoá và không được sao lưu. Xoá dữ liệu duyệt web là mất hết; dùng nút "Tải dữ liệu" ở cuối trang để giữ một bản. Trên máy dùng chung, người khác mở cùng trình duyệt sẽ thấy dữ liệu đó; nút "Xoá tất cả" xoá sạch.
+- Trong **không gian làm việc**, đừng viết vào ghi chép thứ bạn không muốn một dịch vụ AI bên ngoài đọc (mật khẩu, số thẻ, giấy tờ tuỳ thân) nếu bạn định bấm nhận xét ghi chép đó.
+- Nhận xét của AI là gợi ý để tham khảo, có thể sai. Các con số sức khoẻ là ước tính phổ thông. Không cái nào thay cho lời khuyên của bác sĩ hay chuyên gia.

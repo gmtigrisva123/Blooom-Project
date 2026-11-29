@@ -35,6 +35,8 @@ jobs:
         run: npm run build
         env:
           BASE_PATH: /
+          # Lighthouse audits the public landing page from static files.
+          VITE_WORKSPACE: 'off'
 
       - name: Serve the build
         run: |

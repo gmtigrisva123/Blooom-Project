@@ -1,7 +1,7 @@
 name: CI
 
-# Every push and every pull request must lint, format-check, pass the unit
-# tests and build cleanly before it can be merged. This is the gate Dependabot
+# Every push and every pull request must lint, format-check, type-check, pass
+# the tests and build cleanly before it can be merged. This is the gate Dependabot
 # PRs have to pass too.
 on:
   push:
@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   verify:
-    name: Lint, format, test & build
+    name: Lint, format, types, test & build
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -44,11 +44,19 @@ jobs:
       - name: Check formatting
         run: npm run format:check
 
-      - name: Unit tests
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Tests
+        # Unit tests plus the API suite, which runs the real server against
+        # an in-memory PostgreSQL (PGlite) and a stand-in AI gateway.
         run: npm test
 
-      - name: Build
+      - name: Build site
         run: npm run build
+
+      - name: Build server
+        run: npm run build:server
 
       - name: Report bundle size
         run: |
