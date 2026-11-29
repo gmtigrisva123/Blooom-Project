@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Blooom · sky lab</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #000;
+        overflow: hidden;
+      }
+      #lab {
+        display: block;
+      }
+      #info {
+        position: fixed;
+        left: 8px;
+        bottom: 8px;
+        margin: 0;
+        font:
+          11px/1.4 ui-monospace,
+          monospace;
+        color: #fff;
+        opacity: 0.55;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      Development tool, not part of the production build (Vite only builds
+      index.html). Open /sky-lab.html#{"hour":18.1,"horizon":0.25} while
+      `npm run dev` is running, or drive `window.lab` from a script.
+    -->
+    <canvas id="lab"></canvas>
+    <pre id="info"></pre>
+    <script type="module" src="/src/gl/lab.js"></script>
+  </body>
+</html>
