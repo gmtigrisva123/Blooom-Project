@@ -6,9 +6,11 @@
   position: fixed;
   inset: 0 0 auto 0;
   z-index: var(--z-chrome);
-  display: flex;
+  /* Three columns so the clock stays on the page's centre line however wide
+     the groups on either side of it are. */
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 0.75rem;
   padding: max(0.9rem, env(safe-area-inset-top)) var(--gutter) 0.9rem;
   pointer-events: none;
@@ -39,6 +41,7 @@
 }
 
 .bar__brand {
+  justify-self: start;
   padding: 0 1.1rem 0.12rem;
   text-decoration: none;
   color: var(--ink);
@@ -60,6 +63,23 @@
   font-size: var(--step--1);
   font-weight: 620;
   color: var(--ink);
+}
+
+.bar__end {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bar__account {
+  gap: 0.55rem;
+  padding: 0 1.1rem 0 0.95rem;
+  font-size: var(--step--1);
+  font-weight: 620;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 .burger {
@@ -462,6 +482,17 @@
     padding: 0;
   }
 
+  /* Four pills must still fit a 360px screen: the label gives way first. */
+  .bar__account {
+    width: 2.9rem;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .bar__account-label {
+    display: none;
+  }
+
   .bar__clock {
     padding: 0 0.85rem;
   }
@@ -473,5 +504,25 @@
   .menu__item {
     grid-template-columns: 1fr auto;
     grid-template-areas: 'time arrow' 'title arrow' 'line arrow';
+  }
+}
+
+/* The narrowest phones: the clock sheds its icon so four pills still fit. */
+@media (max-width: 360px) {
+  .bar {
+    gap: 0.35rem;
+    padding-inline: 0.75rem;
+  }
+
+  .bar__clock {
+    padding: 0 0.7rem;
+  }
+
+  .bar__clock-icon {
+    display: none;
+  }
+
+  .bar__brand {
+    padding-inline: 0.8rem;
   }
 }

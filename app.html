@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <title>Blooom — Không gian của bạn</title>
+    <meta
+      name="description"
+      content="Viết ra điều đang nghĩ, để Blooom làm sáng tỏ thành việc làm được."
+    />
+    <!-- The workspace is private: nothing in it belongs in a search index. -->
+    <meta name="robots" content="noindex, nofollow" />
+
+    <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="%BASE_URL%favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
+    <meta name="theme-color" content="#08090c" />
+    <meta name="color-scheme" content="dark light" />
+
+    <!--
+      Theme before first paint. The choice lives in localStorage ("dark",
+      "light" or "system"); resolving it here means the page never flashes the
+      wrong surface while the bundle loads.
+    -->
+    <script>
+      (function () {
+        var choice = 'system';
+        try {
+          choice = localStorage.getItem('blooom-ws:theme') || 'system';
+        } catch (e) {}
+        var dark =
+          choice === 'dark' ||
+          (choice !== 'light' && !matchMedia('(prefers-color-scheme: light)').matches);
+        var root = document.documentElement;
+        root.dataset.theme = dark ? 'dark' : 'light';
+        root.style.colorScheme = dark ? 'dark' : 'light';
+      })();
+    </script>
+    <style>
+      html {
+        background: #08090c;
+      }
+      html[data-theme='light'] {
+        background: #efece5;
+      }
+      #boot {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+      }
+      /* The brand's sun on a horizon line, breathing while the app loads. */
+      #boot i {
+        width: 132px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, #ffb877, transparent);
+        animation: boot-breathe 1.8s ease-in-out infinite alternate;
+      }
+      @keyframes boot-breathe {
+        from {
+          transform: scaleX(0.2);
+          opacity: 0.3;
+        }
+        to {
+          transform: scaleX(1);
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot i {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="boot" role="status" aria-label="Đang mở không gian của bạn"><i></i></div>
+    <div id="app"></div>
+    <noscript>
+      <p style="color: #edece8; font: 16px/1.5 system-ui; padding: 24px">
+        Không gian Blooom cần JavaScript để chạy. Bạn hãy bật JavaScript nhé.
+      </p>
+    </noscript>
+    <script type="module" src="/src/workspace/main.tsx"></script>
+  </body>
+</html>

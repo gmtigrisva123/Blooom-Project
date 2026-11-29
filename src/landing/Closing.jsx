@@ -6,10 +6,13 @@ import { scroll } from '../engine/scroll.js';
 import { INSTRUMENTS } from '../app/instruments.js';
 import { href, linkHandler } from '../app/router.js';
 import { prefetchRoom } from '../app/rooms.js';
+import { BASE } from '../app/router.js';
 import { exportAll, clearAll, downloadFile } from '../lib/storage.js';
 import { toast } from '../ui/toast.jsx';
 import { Icon } from '../ui/Icon.jsx';
 import { Logo } from '../ui/Logo.jsx';
+
+const WORKSPACE = import.meta.env.VITE_WORKSPACE !== 'off';
 
 /** Your data, in your hands: take it away or wipe it. */
 function DataControls() {
@@ -105,11 +108,19 @@ export function Closing() {
 
         <footer class="colophon">
           <div class="colophon__privacy">
-            <h3 class="colophon__head">Không gì rời khỏi máy bạn</h3>
+            <h3 class="colophon__head">Sáu công cụ: không gì rời khỏi máy bạn</h3>
             <p>
-              Không tài khoản, không quảng cáo. Mọi thứ bạn nhập nằm lại trong trình duyệt này.
+              Không tài khoản, không quảng cáo. Mọi thứ bạn nhập vào sáu công cụ nằm lại trong
+              trình duyệt này.
             </p>
             <DataControls />
+            {WORKSPACE && (
+              <p class="colophon__workspace">
+                Muốn viết ra điều đang nghĩ và nhờ Blooom góp ý?{' '}
+                <a href={`${BASE}app`}>Mở không gian riêng của bạn</a>. Phần này cần tài khoản,
+                và ghi chép được lưu trên máy chủ.
+              </p>
+            )}
           </div>
           <div class="colophon__credits">
             <Logo class="colophon__logo" />
