@@ -7,7 +7,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  background: #070b1f;
+  background: #2b3661;
   /* A thin scrollbar over a transparent track: the page background behind it
      is kept in step with the sky (see gl/sky.js), so classic scrollbars blend
      into whatever hour it is. */
