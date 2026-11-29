@@ -40,7 +40,13 @@ export function AirDemo() {
 
   return (
     <Pane label="Một ngày đông ở Hà Nội" class="air">
-      <Segmented options={ACTIVITIES} value={activity} onChange={setActivity} size="sm" />
+      <Segmented
+        ariaLabel="Việc định làm ngoài trời"
+        options={ACTIVITIES}
+        value={activity}
+        onChange={setActivity}
+        size="sm"
+      />
       <p class="figure">
         <span class="figure__label">Khung giờ đẹp nhất</span>
         <span class="figure__value">

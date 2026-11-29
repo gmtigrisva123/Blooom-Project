@@ -56,7 +56,6 @@ export function Hero() {
       bodyX: 0.72,
       cloud: 1
     }));
-    ref.current?.style.setProperty('--rise', k.toFixed(3));
   });
 
   const tour = () => {

@@ -48,7 +48,15 @@ export function LinkButton({
  * A row of mutually exclusive choices (radio group semantics, arrow keys)
  * with a pill that glides to the selected option.
  */
-export function Segmented({ label, options, value, onChange, size = 'md', wrap = false }) {
+export function Segmented({
+  label,
+  ariaLabel,
+  options,
+  value,
+  onChange,
+  size = 'md',
+  wrap = false
+}) {
   const ref = useRef(null);
   const id = useId();
   const index = Math.max(
@@ -89,6 +97,7 @@ export function Segmented({ label, options, value, onChange, size = 'md', wrap =
         class={`seg seg--${size} ${wrap ? 'seg--wrap' : ''}`}
         role="radiogroup"
         aria-labelledby={label ? `${id}-l` : undefined}
+        aria-label={label ? undefined : ariaLabel}
       >
         <span class="seg__pill" aria-hidden="true" />
         {options.map((o, i) => (

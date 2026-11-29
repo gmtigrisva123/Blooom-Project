@@ -20,7 +20,7 @@ export function PriceDemo() {
 
   return (
     <Pane label="Làm 44 giờ mỗi tuần" class="price">
-      <Segmented options={ITEMS} value={item} onChange={setItem} size="sm" />
+      <Segmented ariaLabel="Món đồ" options={ITEMS} value={item} onChange={setItem} size="sm" />
       <p class="figure">
         <span class="figure__label">{formatVnd(price)} là</span>
         <span class="figure__value">
@@ -46,8 +46,7 @@ export function PriceDemo() {
         onInput={setIncome}
       />
       <p class="readout">
-        Một giờ của bạn đáng khoảng{' '}
-        <strong>{formatVndShort(Math.round(rate / 1000) * 1000)}</strong>
+        Một giờ của bạn ≈ <strong>{formatVndShort(Math.round(rate / 1000) * 1000)}</strong>
       </p>
     </Pane>
   );

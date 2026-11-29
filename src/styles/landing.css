@@ -56,7 +56,7 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(0deg, rgb(4 8 22 / 0.5), rgb(4 8 22 / 0) 34%),
+    linear-gradient(0deg, rgb(4 8 22 / 0.78), rgb(4 8 22 / 0.5) 16%, rgb(4 8 22 / 0) 40%),
     radial-gradient(90% 70% at 12% 40%, rgb(4 8 22 / 0.34), rgb(4 8 22 / 0) 70%);
   pointer-events: none;
 }
@@ -198,6 +198,8 @@
   padding: var(--sp-2) 0 var(--sp-1);
   text-decoration: none;
   color: var(--ink);
+  /* The sun's path on the water runs under one of the stops. */
+  text-shadow: 0 1px 14px rgb(4 8 22 / 0.75);
 }
 
 /* The stop's tick on the rule; it draws out into a bar under the pointer. */
