@@ -10,3 +10,5 @@ graphify-out/
 *.png
 *.svg
 *.webmanifest
+dist-server/
+.data/

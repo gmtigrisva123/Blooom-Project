@@ -1,12 +1,9 @@
 {
   "3": "Troi Air & Weather",
-  "4": "App Shell, Router & Chrome",
   "8": "ESLint Tooling",
   "9": "Package Metadata",
   "10": "Vercel Deploy Config",
   "11": "npm Scripts",
-  "12": "Runtime Dependencies",
   "13": "Vite Build Config",
-  "14": "Repository Info",
-  "15": "Prettier Dependency"
+  "14": "Repository Info"
 }

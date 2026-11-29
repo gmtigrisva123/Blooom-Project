@@ -159,3 +159,77 @@ Lưới 8px: `--sp-1` (8px) tới `--sp-16` (128px). Mỗi chặng thở 128px t
 ## Viết chữ
 
 Tiếng Việt có dấu, giọng nói chuyện. Tiêu đề chặng là một câu hỏi người dùng tự hỏi; dòng bên dưới không quá 14 từ. Không con số bịa: mọi số trong các tấm kính do chính các hàm trong `src/logic/` tính từ dữ liệu mẫu ở `landing/samples.js`, và tấm kính ghi rõ đó là ví dụ.
+
+---
+
+# Không gian làm việc (`/app`)
+
+Trang chủ là một bầu trời để **ngắm**. Không gian làm việc là một khí cụ để **dùng** — hằng ngày, lâu, nhiều chữ. Vì thế nó có bộ token riêng ([`src/workspace/styles/tokens.css`](src/workspace/styles/tokens.css)) và không dùng chung một dòng CSS nào với trang chủ. Thứ duy nhất đi theo sang là mặt trời.
+
+## Ý tưởng
+
+**Làm sáng tỏ.** Người dùng viết ra một điều còn rối; Blooom chấm _độ sáng tỏ_ của nó. Con số ấy được vẽ đúng theo cách trang chủ vẽ một ngày: một mặt trời trên đường chân trời. 0 điểm, mặt trời còn dưới chân trời và chỉ có quầng sáng; 100 điểm, nó đứng hẳn trên mặt nước. Đĩa mặt trời dùng nguyên gradient của chữ "o" cuối trong logo — đó là cùng một mặt trời.
+
+Bốn nguyên tắc:
+
+1. **Ánh sáng có nghĩa.** Chỉ một màu "sống" — `--dawn`, ánh rạng đông — và nó chỉ xuất hiện ở hai nơi: thứ AI vừa chạm vào, và đúng một hành động chính trên màn hình. Không gradient trang trí, không tím neon.
+2. **Thẻ, không phải khung chat.** AI trả về thước đo, tiêu chí, điểm sáng, điểm nghẽn, việc làm tiếp, câu viết lại — mỗi thứ một khối, đọc lướt trong hai giây, bấm được ngay tại chỗ.
+3. **Ba giây.** Mỗi nhãn trả lời "cái này là gì"; mỗi nút là một động từ kèm thứ nó tác động ("Áp dụng ngay", "Thêm tất cả", "Xem lại riêng điều này"). Thứ nâng cao (đổi không gian, giao diện, tài khoản, dữ liệu) nằm sau một cú bấm, trong popover hoặc ngăn kéo.
+4. **Không bịa.** Mọi con số trên màn hình là số đếm thật từ cơ sở dữ liệu. Ví dụ mẫu là ghi chép _thật_ được tạo ra khi người dùng bấm, và sửa hay xoá được như mọi ghi chép khác.
+
+## Bề mặt
+
+Bốn lớp chồng nhau, ngăn bằng đường kẻ `1px`, mỗi lớp được chiếu từ trên bằng một mép sáng mảnh (`inset 0 1px 0 var(--spec)`):
+
+| Lớp           | Obsidian (tối) | Alabaster (sáng) | Dùng cho                      |
+| ------------- | -------------- | ---------------- | ----------------------------- |
+| `--bg-app`    | `#08090c`      | `#efece5`        | Nền ngoài cùng, thanh bên     |
+| `--bg-panel`  | `#0d0e13`      | `#f7f5f0`        | Tấm nội dung chính            |
+| `--bg-card`   | `#121419`      | `#fdfcfa`        | Thẻ, ô nhập                   |
+| `--bg-raised` | `#181b22`      | `#ffffff`        | Popover, hộp thoại, thông báo |
+
+Mực: `--ink-1` (chữ chính) · `--ink-2` (phụ) · `--ink-3` (chú thích, placeholder) · `--ink-4` (chỉ cho thứ bị tắt). Ba cấp đầu, cùng các màu trạng thái dùng làm chữ, đạt tương phản AA (≥ 4,5:1) trên mọi lớp nền ở cả hai giao diện. Một thẻ không bao giờ chứa một thẻ khác.
+
+Dọc mép trên của tấm nội dung có một vệt `--dawn` dài 1px: đường chân trời mà mọi màn hình nằm bên dưới.
+
+## Màu
+
+| Vai trò                        | Obsidian  | Alabaster |
+| ------------------------------ | --------- | --------- |
+| `--dawn` (AI, hành động chính) | `#ffb877` | `#a8440f` |
+| `--ok` (điểm sáng, đã xong)    | `#6fe3a1` | `#146b41` |
+| `--warn` (điểm nghẽn, AI nghỉ) | `#ffd166` | `#855800` |
+| `--bad` (lỗi, xoá)             | `#ff8585` | `#b03030` |
+
+Bốn loại ghi chép mượn màu của các công cụ trang chủ: Kế hoạch `--k-sky`, Quyết định `--k-gold`, Điều đang lo `--k-mint`, Thói quen `--k-peach`. Chúng chỉ là một chấm tròn 8px cạnh tên loại.
+
+## Chữ
+
+- **Geist** cho giao diện và văn bản: trung tính, nét ở cỡ 12–14px, đủ chỗ cho dấu chồng tiếng Việt.
+- **Geist Mono** cho nhãn mục (chữ hoa, giãn `0.08em`), phím tắt và con số cần thẳng cột.
+- **Fraunces** (mang từ trang chủ sang) là _giọng của sản phẩm_: điểm số, tiêu đề ghi chép, lời chào, và câu nhận xét cốt lõi của AI.
+- Thang cỡ: 11 · 12 · **13** (giao diện) · 14 (chữ trong thẻ) · 15,5 (nội dung ghi chép, dòng cao 1,75) · 17 · 20 · 26 · 34.
+- Mọi con số đổi tại chỗ dùng `tabular-nums` (`.num`); điểm số lớn có `min-width` theo `ch` nên bố cục không nhúc nhích khi số chạy.
+
+## Khoảng cách và hình
+
+Lưới 4px (`--s-1` … `--s-16`). Bo góc: 5 (chi tiết) · 8 (nút, ô nhập) · 12 (thẻ) · 16 (hộp thoại, ngăn kéo). Thanh bên 248px, thu gọn còn 56px; thanh đầu 48px.
+
+## Bố cục
+
+- **Khung**: thanh bên (đổi không gian · _Ghi chép mới_ · ba mục chính · đã ghim và gần đây · huy hiệu AI · tài khoản), thu gọn bằng phím `[`. Tấm nội dung bo góc đặt lõm trong nền. Dưới 860px thanh bên thành ngăn kéo.
+- **Thanh đầu**: bạn đang ở đâu (đường dẫn) · tìm hoặc gõ lệnh (`Ctrl/⌘ K`) · **một** hành động chính theo ngữ cảnh (_Ghi chép mới_, hoặc _Nhờ nhận xét_ khi đang mở một ghi chép).
+- **Hôm nay**: lưới bento 12 cột — ô viết nhanh (8) · độ sáng tỏ gần đây (4) · viết tiếp (7) · việc cần làm (5) · sáu công cụ (12).
+- **Một ghi chép**: chia đôi kéo được (36–72%), trái là bài viết, phải là nhận xét, để câu gợi ý và câu được nói tới luôn cùng trong tầm mắt. Dưới 1040px thành hai tab.
+
+## Chuyển động
+
+- Hai đường cong: `--ease-out` cho thứ đổi kích thước bố cục, `--spring` (lò xo tắt dần, stiffness 170 / damping 18, viết bằng `linear()`) cho thứ xuất hiện, nảy và bấm.
+- Chỉ `transform` và `opacity`. Popover nở từ góc của nút gọi nó; ngăn kéo trượt vào; nút lún `0.97` khi bấm; thẻ nhận xét nổi lên 8px khi tới.
+- **AI đang làm việc** hiện bằng ba thứ, đều là thật chứ không phải đồng hồ đếm giờ: ba bước _Đọc ghi chép → Đối chiếu bốn tiêu chí → Viết nhận xét_ đổi theo đúng phần JSON đang về; quầng sáng dưới chân trời thở chậm (3,2 giây một nhịp); rồi mặt trời nhô lên theo từng điểm tiêu chí tới nơi.
+- Chữ stream về theo từng đợt được nhả đều từng ký tự (`useSmoothText`), nên đọc như có người đang viết chứ không giật cục.
+- `prefers-reduced-motion`: mọi animation và transition về 1ms, chữ hiện ngay, số không chạy, ví dụ ở trang đăng nhập đứng yên.
+
+## Viết chữ
+
+Tiếng Việt đời thường, xưng "bạn", câu ngắn. Không thuật ngữ, không tiếng Anh chen vào. Lỗi luôn nói ba điều: chuyện gì xảy ra, ghi chép của bạn có sao không, làm gì tiếp ("AI đang tạm nghỉ vì lượt dùng lúc này đã hết. Ghi chép của bạn vẫn được lưu nguyên."). Tên model, tên nhà cung cấp, mã lỗi không bao giờ xuất hiện trên giao diện. Trạng thái rỗng nào cũng có một việc làm được ngay bằng một cú bấm.

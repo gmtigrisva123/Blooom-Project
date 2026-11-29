@@ -6,7 +6,7 @@
 
 **Cho một ngày dễ thở hơn.**
 
-Sáu công cụ nhỏ cho sáu chuyện rất thật của đời sống hôm nay — đặt dọc một ngày, từ bình minh trên biển tới nửa đêm.
+Sáu công cụ nhỏ cho sáu chuyện rất thật của đời sống hôm nay — đặt dọc một ngày, từ bình minh trên biển tới nửa đêm. Và một **không gian riêng** để viết ra điều đang nghĩ rồi nhờ AI làm sáng tỏ thành việc làm được.
 
 [![CI](https://github.com/gmtigrisva123/Blooom-Project/actions/workflows/ci.yml/badge.svg)](https://github.com/gmtigrisva123/Blooom-Project/actions/workflows/ci.yml)
 [![Deploy](https://github.com/gmtigrisva123/Blooom-Project/actions/workflows/deploy.yml/badge.svg)](https://github.com/gmtigrisva123/Blooom-Project/actions/workflows/deploy.yml)
@@ -33,7 +33,26 @@ Trang chủ là **một ngày trong một lần cuộn**: bầu trời đổi th
 | 22:30 | **Gỡ rối** · `/go-roi`                   | Đầu óc không chịu tắt trước khi ngủ         | Trút hết ra → gỡ từng suy nghĩ: biến thành bước nhỏ cho ngày mai, hẹn “giờ lo” ban ngày, hoặc buông — và nhìn chữ tan thành bụi sao.                                          |
 | 23:30 | **Đêm nay** · `/dem-nay`                 | Ngủ đủ mà dậy vẫn mệt                       | Đường caffeine trong người suốt ngày (có cả cà phê phin robusta), ly cuối nên uống trước mấy giờ, giờ ngủ/giờ dậy khớp chu kỳ 90 phút, nhắc đi ngủ (.ics).                    |
 
-Không tài khoản, không quảng cáo, không theo dõi. Mọi thứ bạn nhập nằm trong `localStorage` của trình duyệt; công cụ Trời hôm nay chỉ gửi **toạ độ** tới Open-Meteo. Dữ liệu tải về được (JSON) hoặc xoá sạch ngay ở cuối trang.
+Sáu công cụ không cần tài khoản, không quảng cáo, không theo dõi. Mọi thứ bạn nhập vào chúng nằm trong `localStorage` của trình duyệt; công cụ Trời hôm nay chỉ gửi **toạ độ** tới Open-Meteo. Dữ liệu tải về được (JSON) hoặc xoá sạch ngay ở cuối trang.
+
+## Không gian làm việc · `/app`
+
+Phần có tài khoản. Bạn viết một **ghi chép** thuộc một trong bốn loại — _kế hoạch_, _quyết định_, _điều đang lo_, _thói quen_ — và bấm **Nhờ Blooom nhận xét**. AI đọc và trả về các thẻ có cấu trúc, điền dần ngay trong lúc nó đang viết:
+
+| Thẻ                        | Cho bạn biết                                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **Độ sáng tỏ**             | Một con số 0–100: ghi chép đã đủ rõ để bắt tay vào làm chưa. Vẽ bằng một mặt trời lên dần khỏi chân trời.                |
+| **Nhận xét cốt lõi**       | Một hai câu nói thẳng điều quan trọng nhất.                                                                              |
+| **Bốn tiêu chí**           | Mỗi loại ghi chép có bốn câu hỏi riêng, mỗi câu một thanh điểm. Mở ra để đọc lý do, hoặc **xem lại riêng** một tiêu chí. |
+| **Điểm sáng / Điểm nghẽn** | Cái đã tốt và cái đang vướng.                                                                                            |
+| **Việc nên làm tiếp**      | Vài bước nhỏ. Bấm **Thêm** là thành việc cần làm của ghi chép đó.                                                        |
+| **Gợi ý viết lại**         | Một câu trong ghi chép và cách viết rõ hơn. **Áp dụng ngay** để thay tại chỗ, **So sánh trước / sau**, **Hoàn tác**.     |
+
+Điểm tổng luôn là trung bình cộng của bốn tiêu chí, do máy chủ tính chứ không lấy từ model, nên con số to không bao giờ mâu thuẫn với bốn thanh bên dưới. Câu trả lời của model được kiểm lại trước khi lưu: tiêu chí lạ bị bỏ, điểm bị kẹp về 0–100, và một gợi ý viết lại chỉ được giữ nếu câu nó trích **có thật** trong ghi chép.
+
+Ngoài ra: nhiều không gian cho một tài khoản, danh sách việc cần làm gom theo ghi chép, bảng lệnh `Ctrl/⌘ K` (tìm không cần gõ dấu), tự lưu khi gõ, xoá có hoàn tác, giao diện tối/sáng, tải toàn bộ dữ liệu về hoặc xoá hẳn tài khoản.
+
+Ghi chép của không gian được lưu trên máy chủ. Khi bạn nhờ nhận xét, nội dung ghi chép đó được gửi qua [freellmapi](https://github.com/tashfeenahmed/freellmapi) tới một nhà cung cấp AI — xem [SECURITY.md](SECURITY.md).
 
 ### Các con số đứng trên đâu
 
@@ -67,7 +86,7 @@ Toàn bộ hệ thống thiết kế ở [`DESIGN.md`](DESIGN.md). Tóm tắt:
 
 ## Bắt đầu
 
-**Yêu cầu:** Node.js 22.12 trở lên. Không cần cơ sở dữ liệu, không cần biến môi trường.
+**Yêu cầu:** Node.js 22.12 trở lên. Không cần cài cơ sở dữ liệu: khi không có `DATABASE_URL`, máy chủ dùng PGlite (PostgreSQL nhúng) và tự tạo bảng.
 
 ```bash
 git clone https://github.com/gmtigrisva123/Blooom-Project.git
@@ -76,48 +95,96 @@ npm install
 npm run dev
 ```
 
-| Lệnh              | Tác dụng                                               |
-| ----------------- | ------------------------------------------------------ |
-| `npm run dev`     | Chạy máy chủ phát triển                                |
-| `npm run build`   | Build bản production vào `dist/`                       |
-| `npm run preview` | Xem thử bản đã build                                   |
-| `npm test`        | Chạy unit test của phần tính toán (`node:test`)        |
-| `npm run lint`    | Kiểm tra mã bằng ESLint                                |
-| `npm run format`  | Định dạng mã bằng Prettier                             |
-| `npm run verify`  | Lint, kiểm tra định dạng, test và build (giống hệt CI) |
+`npm run dev` chạy cả hai: trang web ở <http://localhost:3000> và API ở `:8787` (trang web tự chuyển `/api` sang đó). Đăng ký một tài khoản ở `/dang-ky` là vào thẳng không gian.
+
+### Bật phần AI
+
+Mọi lời gọi AI đi qua **một** cửa: [`server/services/aiGateway.ts`](server/services/aiGateway.ts), nói chuyện với [freellmapi](https://github.com/tashfeenahmed/freellmapi) — bộ định tuyến chuẩn OpenAI (`/v1`) gom tầng miễn phí của nhiều nhà cung cấp và tự chuyển sang model khác khi một bên chạm giới hạn.
+
+1. Chạy freellmapi theo [hướng dẫn của nó](https://github.com/tashfeenahmed/freellmapi#quick-start) (mặc định ở `http://localhost:3001`), thêm khoá của các nhà cung cấp ở trang **Keys**.
+2. Chép `.env.example` thành `.env`, điền `FREELMAPI_BASE_URL=http://localhost:3001/v1` và `FREELMAPI_API_KEY` (khoá "unified" `freellmapi-…` ở đầu trang Keys).
+3. Chạy lại `npm run dev`. Huy hiệu ở góc dưới thanh bên chuyển sang **AI sẵn sàng**.
+
+Lớp cổng này tự lo phần còn lại:
+
+- **Thử lại có chừng mực.** Lỗi `429`, `5xx`, hết giờ hay rớt kết nối được thử lại với độ trễ tăng gấp đôi có jitter; nếu máy chủ nói rõ `Retry-After` thì chờ đúng chừng đó. Mỗi lần thử lại đổi chiến lược định tuyến (`auto` → `auto:reliable` → `auto:fast`), để không hỏi lại đúng câu vừa hỏng.
+- **Canh kết nối im lặng.** Giới hạn riêng cho thời gian tới byte đầu, khoảng lặng giữa hai mẩu stream, một lần gọi và cả lượt.
+- **Stream đứt giữa chừng** thì bỏ phần đã nhận và làm lại sạch sẽ; câu trả lời không đọc được thì nhờ model sửa đúng một lần.
+- **Người dùng chỉ thấy một huy hiệu**: _AI sẵn sàng_, _AI đang đông_, _AI tạm nghỉ_ (kèm chừng nào trở lại) hoặc _AI chưa bật_. Tên model, tên nhà cung cấp và mã lỗi không bao giờ lên giao diện; chúng nằm trong bảng `usage_logs` cho người vận hành.
+
+Sức chứa thật vẫn là tổng hạn mức miễn phí của các khoá bạn nạp vào freellmapi. Khi cả cụm cùng hết lượt, Blooom nói điều đó nhẹ nhàng và cho biết khi nào thử lại; ghi chép vẫn lưu bình thường.
+
+Chưa có khoá mà muốn thử giao diện? `npm run dev:ai-stub` chạy một gateway giả lập ở `:3001` nói đúng giao thức của freellmapi (khoá `freellmapi-dev-stub`). Nhận xét của nó là văn mẫu ghép theo quy tắc, **không phải AI**.
+
+### Lệnh
+
+| Lệnh                   | Tác dụng                                                             |
+| ---------------------- | -------------------------------------------------------------------- |
+| `npm run dev`          | Chạy API và trang web cùng lúc                                       |
+| `npm run dev:ai-stub`  | Gateway giả lập freellmapi để thử giao diện khi chưa có khoá         |
+| `npm run build`        | Build trang vào `dist/`                                              |
+| `npm run build:server` | Biên dịch máy chủ vào `dist-server/`                                 |
+| `npm start`            | Chạy máy chủ đã biên dịch; nếu có `dist/` thì phục vụ luôn trang web |
+| `npm test`             | Unit test và test tích hợp API (`node:test`, PGlite trong bộ nhớ)    |
+| `npm run typecheck`    | Kiểm tra kiểu TypeScript                                             |
+| `npm run lint`         | Kiểm tra mã bằng ESLint                                              |
+| `npm run format`       | Định dạng mã bằng Prettier                                           |
+| `npm run verify`       | Lint, định dạng, kiểu, test và build (giống hệt CI)                  |
+
+### Triển khai
+
+| Nơi chạy             | Cách làm                                                                                                                                                                                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Một máy chủ Node** | `BASE_PATH=/ npm run build && npm run build:server && npm start`. Một tiến trình, một cổng: API, trang web, và chuyển hướng `/app/*` về trang đăng nhập khi chưa có phiên. Đây là đường đã được kiểm thử đầu-cuối.                                                                    |
+| **Vercel**           | `vercel.json` build trang tĩnh và đưa `/api/*` vào hàm [`api/index.ts`](api/index.ts). Bắt buộc đặt `DATABASE_URL` (PostgreSQL), `APP_URL` và các biến `FREELMAPI_*` trỏ tới một freellmapi truy cập được từ internet. Cấu hình có sẵn nhưng **chưa được chạy thử trên Vercel thật**. |
+| **GitHub Pages**     | Chỉ phục vụ tệp tĩnh, nên [`deploy.yml`](.github/workflows/deploy.yml) build với `VITE_WORKSPACE=off`: có sáu công cụ, không có không gian làm việc.                                                                                                                                  |
+
+Biến môi trường đầy đủ ở [`.env.example`](.env.example).
 
 ## Cấu trúc dự án
 
 ```
-DESIGN.md                Hệ thống thiết kế
+DESIGN.md                Hệ thống thiết kế (trang chủ và không gian làm việc)
+index.html               Trang chủ: hành trình một ngày và sáu công cụ
+app.html                 Không gian làm việc: đăng nhập, ghi chép, nhận xét
+api/index.ts             Điểm vào cho Vercel
 public/                  Biểu tượng, ảnh chia sẻ, manifest
+shared/                  Dùng chung cho trình duyệt và máy chủ: bốn loại ghi chép và tiêu chí,
+                         thang điểm, so sánh trước/sau, kiểu dữ liệu của API
+server/
+├── index.ts             Máy chủ Node: API + trang đã build + chặn /app khi chưa đăng nhập
+├── app.ts               Ứng dụng Hono: route, kiểm tra nguồn gốc, định dạng lỗi
+├── env.ts               Đọc và kiểm tra biến môi trường
+├── auth/                Băm mật khẩu (scrypt), phiên, tài khoản, OAuth
+├── db/                  Schema Drizzle, migration, kết nối PostgreSQL hoặc PGlite
+├── routes/              /auth, /account, /workspaces, /records, /tasks, /evaluations
+├── services/            aiGateway (freellmapi), lời nhắc, đọc JSON đang stream, kiểm tra và lưu nhận xét
+└── testing/             Gateway giả lập và bộ khung test
 src/
-├── main.jsx             Khởi động: bầu trời, cuộn, cảnh, ứng dụng
-├── app/                 Định tuyến, danh sách công cụ, khung "phòng" mở toàn màn hình
-├── engine/              Vòng khung hình, cuộn mượt, cảnh cuộn, con trỏ, chất lượng thích nghi
-├── gl/                  Shader bầu trời (GLSL), mô hình khí quyển, máy ảnh, quỹ đạo mặt trời/trăng, đo sáng
-├── fx/                  Chữ tan thành bụi sao; ánh sáng mặt trời trên các tấm kính
-├── landing/             Hành trình một ngày: hero, sáu chặng với bản xem trước tương tác, phần kết
-├── rooms/               Sáu công cụ, mỗi cái một thư mục, tải theo nhu cầu
-├── logic/               Tính toán thuần + unit test (không khí, tiền, thở, tuổi thọ, caffeine, giấc ngủ, .ics)
-├── lib/                 Lưu trữ cục bộ, hooks, đường cong SVG
-├── ui/                  Biểu tượng tự vẽ, điều khiển, thanh đầu, menu, thông báo
-└── styles/              tokens → base → ui → chrome → landing → room
+├── main.jsx             Khởi động trang chủ: bầu trời, cuộn, cảnh, ứng dụng
+├── app/ engine/ gl/ fx/ landing/ rooms/ logic/ lib/ ui/ styles/   Trang chủ và sáu công cụ
+└── workspace/           Không gian làm việc (Preact + TypeScript + signals)
+    ├── state.ts         Toàn bộ trạng thái và thao tác: tự lưu, cập nhật lạc quan, chạy nhận xét
+    ├── lib/             API client, router, định dạng tiếng Việt, hooks
+    ├── auth/ shell/ views/ insight/ ui/   Đăng nhập · khung · màn hình · thẻ nhận xét · thành phần nhỏ
+    └── styles/          tokens → base → shell → views → insight → auth
 ```
 
 ## Tự động hóa
 
-| Quy trình                                                          | Khi nào chạy                        | Làm gì                                |
-| ------------------------------------------------------------------ | ----------------------------------- | ------------------------------------- |
-| [`ci.yml`](.github/workflows/ci.yml)                               | Mỗi push và pull request vào `main` | Lint, kiểm tra định dạng, test, build |
-| [`deploy.yml`](.github/workflows/deploy.yml)                       | Push vào `main` + ngày 1 hằng tháng | Build và deploy lên GitHub Pages      |
-| [`lighthouse.yml`](.github/workflows/lighthouse.yml)               | Ngày 1 hằng tháng                   | Chấm điểm hiệu năng, tiếp cận, SEO    |
-| [`monthly-ui-review.yml`](.github/workflows/monthly-ui-review.yml) | Ngày 1 hằng tháng                   | Mở issue rà soát giao diện            |
-| [`dependabot.yml`](.github/dependabot.yml)                         | Hằng tháng                          | Mở PR nâng cấp thư viện               |
+| Quy trình                                                          | Khi nào chạy                        | Làm gì                              |
+| ------------------------------------------------------------------ | ----------------------------------- | ----------------------------------- |
+| [`ci.yml`](.github/workflows/ci.yml)                               | Mỗi push và pull request vào `main` | Lint, định dạng, kiểu, test, build  |
+| [`deploy.yml`](.github/workflows/deploy.yml)                       | Push vào `main` + ngày 1 hằng tháng | Build bản tĩnh, deploy GitHub Pages |
+| [`lighthouse.yml`](.github/workflows/lighthouse.yml)               | Ngày 1 hằng tháng                   | Chấm điểm hiệu năng, tiếp cận, SEO  |
+| [`monthly-ui-review.yml`](.github/workflows/monthly-ui-review.yml) | Ngày 1 hằng tháng                   | Mở issue rà soát giao diện          |
+| [`dependabot.yml`](.github/dependabot.yml)                         | Hằng tháng                          | Mở PR nâng cấp thư viện             |
 
 ## Công nghệ
 
-[Preact](https://preactjs.com), [Vite](https://vite.dev), WebGL2 và GLSL viết tay, Web Audio cho âm thanh dẫn nhịp thở, phông [Fraunces](https://fonts.google.com/specimen/Fraunces) và [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque) qua Fontsource. Dữ liệu thời tiết và chất lượng không khí: [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
+**Trang chủ:** [Preact](https://preactjs.com), [Vite](https://vite.dev), WebGL2 và GLSL viết tay, Web Audio cho âm thanh dẫn nhịp thở, phông [Fraunces](https://fonts.google.com/specimen/Fraunces) và [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque) qua Fontsource. Dữ liệu thời tiết và chất lượng không khí: [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
+
+**Không gian làm việc:** Preact + TypeScript + [@preact/signals](https://preactjs.com/guide/v10/signals/), phông [Geist](https://vercel.com/font) và Geist Mono. **Máy chủ:** [Hono](https://hono.dev), [Drizzle ORM](https://orm.drizzle.team), PostgreSQL hoặc [PGlite](https://pglite.dev), [Zod](https://zod.dev). **AI:** [freellmapi](https://github.com/tashfeenahmed/freellmapi).
 
 ## Đóng góp
 

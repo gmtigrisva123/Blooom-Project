@@ -48,8 +48,11 @@ jobs:
         run: npm run build
         env:
           # Comes from actions/configure-pages, e.g. "/Blooom-Project/".
-          # Blooom has no backend and needs no secrets at build time.
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          # GitHub Pages serves files only. The workspace (accounts, notes,
+          # AI reviews) needs the API server, so this build leaves it out:
+          # the six instruments ship, the sign-in links do not.
+          VITE_WORKSPACE: 'off'
 
       - name: Add SPA fallback
         # GitHub Pages has no server-side routing. Serving index.html for 404s

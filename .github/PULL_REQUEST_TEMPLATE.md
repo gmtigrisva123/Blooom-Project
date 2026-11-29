@@ -28,7 +28,7 @@ Closes #
 - [ ] Đã cuộn qua các chặng bị ảnh hưởng, chữ luôn đọc được trên bầu trời
 - [ ] Đã thử khi bật "giảm chuyển động"
 - [ ] Console trình duyệt không có lỗi mới
-- [ ] Không gửi thêm dữ liệu người dùng ra khỏi trình duyệt
+- [ ] Không có luồng dữ liệu người dùng mới nào chưa được nêu trong README và SECURITY
 
 ## Ghi chú thêm
 
