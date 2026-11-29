@@ -3,7 +3,7 @@ import { useScene } from '../lib/hooks.js';
 import { steerSky, pinWindow, journey } from './director.js';
 import { seg, ease, clamp } from '../engine/math.js';
 import { motion } from '../engine/motion.js';
-import { toneAt } from '../gl/palette.js';
+import { toneAt } from '../gl/look.js';
 import { scroll } from '../engine/scroll.js';
 import { href, linkHandler } from '../app/router.js';
 import { Icon } from '../ui/Icon.jsx';

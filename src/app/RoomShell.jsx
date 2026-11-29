@@ -3,7 +3,7 @@ import { byId, INSTRUMENTS } from './instruments.js';
 import { LOADERS, ROOM_SKY } from './rooms.js';
 import { origin, navigate, href } from './router.js';
 import { sky } from '../gl/stage.js';
-import { toneAt } from '../gl/palette.js';
+import { toneAt } from '../gl/look.js';
 import { hourOf } from '../logic/format.js';
 import { motion } from '../engine/motion.js';
 import { Icon } from '../ui/Icon.jsx';

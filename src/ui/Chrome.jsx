@@ -3,7 +3,7 @@ import { Logo } from './Logo.jsx';
 import { Icon } from './Icon.jsx';
 import { useFrame } from '../lib/hooks.js';
 import { sky } from '../gl/stage.js';
-import { toneAt } from '../gl/palette.js';
+import { toneAt } from '../gl/look.js';
 import { formatClock } from '../logic/format.js';
 import { INSTRUMENTS } from '../app/instruments.js';
 import { BASE, navigate } from '../app/router.js';

@@ -33,6 +33,15 @@ export function capQuality(level) {
   if (quality.level > quality.max) set(quality.max);
 }
 
+/** Hold quality at one level and stop adapting (used when testing a look). */
+export function pinQuality(level) {
+  pinned = true;
+  quality.max = LEVELS.length - 1;
+  set(Math.max(0, Math.min(LEVELS.length - 1, level)));
+}
+
+let pinned = false;
+
 function set(level) {
   if (level === quality.level) return;
   quality.level = level;
@@ -48,7 +57,7 @@ export function initQuality() {
   let warmup = 1.2;
 
   addTick((dt) => {
-    if (document.hidden) return;
+    if (document.hidden || pinned) return;
     if (warmup > 0) {
       warmup -= dt;
       return;

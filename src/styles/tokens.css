@@ -1,6 +1,6 @@
 /*
  * Blooom design tokens. Every colour, size and curve in the interface comes
- * from here. The sky itself lives in src/gl/palette.js; these are the inks
+ * from here. The sky itself is rendered in src/gl/; these are the inks
  * and glass that sit on top of it.
  */
 

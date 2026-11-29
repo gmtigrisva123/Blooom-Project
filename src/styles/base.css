@@ -143,7 +143,7 @@ a {
   pointer-events: none;
 }
 
-/* Without WebGL2 the same palette arrives as three CSS colours. */
+/* Without WebGL2 the same atmosphere model arrives as three CSS colours. */
 .no-webgl body {
   background: linear-gradient(
       180deg,

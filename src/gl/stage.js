@@ -1,5 +1,10 @@
 import { damp, dampHour } from '../engine/math.js';
-import { toLinear } from './palette.js';
+
+/** sRGB hex → linear RGB, for the orb's two colours. */
+const toLinear = (hex) => {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => Math.pow(c / 255, 2.2));
+};
 
 /**
  * The sky's stage directions. The landing (by scroll position) and the rooms
@@ -17,9 +22,11 @@ const DEFAULTS = {
   rings: 0,
   haze: 0,
   cloud: 1,
+  // How much the camera pans with the pointer.
   pointer: 1,
-  // 0 = sun and moon where the hour puts them; 1 = moved to the right edge.
-  bodyShift: 0
+  // 0 = sun and moon where the hour puts them; 1 = moved to the column bodyX.
+  bodyShift: 0,
+  bodyX: 0.86
 };
 
 const RATES = {
@@ -33,7 +40,8 @@ const RATES = {
   haze: 1.4,
   cloud: 1.2,
   pointer: 2,
-  bodyShift: 1.6
+  bodyShift: 1.6,
+  bodyX: 1.6
 };
 
 export const sky = {
