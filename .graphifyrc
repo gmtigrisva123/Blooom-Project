@@ -1,0 +1,6 @@
+# graphify project defaults — small answers keep context (and tokens) low.
+# Pass --budget/--depth to a single query when more detail is needed.
+query_budget=800
+query_depth=2
+# Preact JSX parses cleanly with the TSX grammar (the JS grammar errors on 25 files)
+language.jsx=.tsx

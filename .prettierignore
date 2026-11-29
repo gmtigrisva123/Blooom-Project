@@ -6,3 +6,4 @@ public/*.png
 public/*.svg
 .lighthouseci/
 .claude/
+graphify-out/

@@ -1,0 +1,12 @@
+# graphify: index only source code; skip lockfiles, assets and generated output
+package-lock.json
+.prettierrc.json
+public/
+node_modules/
+dist/
+graphify-out/
+.claude/
+.github/
+*.png
+*.svg
+*.webmanifest
