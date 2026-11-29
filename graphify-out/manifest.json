@@ -518,5 +518,47 @@
     "seen": 1795917316.8633494,
     "ast_hash": "4e0937b308e7fa90f6621d7664b5aae8",
     "semantic_hash": "4e0937b308e7fa90f6621d7664b5aae8"
+  },
+  "CLAUDE.md": {
+    "mtime": 1795917359.0888019,
+    "seen": 1795917362.1554396,
+    "ast_hash": "d02af175d0dccd99b4bd24418902d270",
+    "semantic_hash": ""
+  },
+  "CODE_OF_CONDUCT.md": {
+    "mtime": 1795913277.0114715,
+    "seen": 1795917362.1554477,
+    "ast_hash": "9c2074fa2bcb3e7f1f0d4e4c07e301b4",
+    "semantic_hash": ""
+  },
+  "CONTRIBUTING.md": {
+    "mtime": 1795913277.0114715,
+    "seen": 1795917362.155454,
+    "ast_hash": "a7bd2de43165303aecf53214fb5f7cbc",
+    "semantic_hash": ""
+  },
+  "DESIGN.md": {
+    "mtime": 1795913277.0114715,
+    "seen": 1795917362.1554606,
+    "ast_hash": "04cd39992fc2664e2b06dbea25b35435",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1795913277.0114715,
+    "seen": 1795917362.1554663,
+    "ast_hash": "4d8022fbad1ddeba759da086fbac5ae3",
+    "semantic_hash": ""
+  },
+  "SECURITY.md": {
+    "mtime": 1795913277.0114715,
+    "seen": 1795917362.1554723,
+    "ast_hash": "f4da7f58c90abbc71ae906a5774106bb",
+    "semantic_hash": ""
+  },
+  "index.html": {
+    "mtime": 1795913277.0114715,
+    "seen": 1795917362.15548,
+    "ast_hash": "dbfe1cb2acb9be7277ec8c57d5ef5788",
+    "semantic_hash": ""
   }
 }
