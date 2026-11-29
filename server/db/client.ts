@@ -11,6 +11,7 @@ import { mkdir } from 'node:fs/promises';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import * as schema from './schema.js';
 import { migrate } from './migrations.js';
+import { postgresConfig, type DatabaseSsl } from './postgresConfig.js';
 
 /**
  * Raw results from either engine expose their rows the same way; the HKT
@@ -30,6 +31,11 @@ export interface Database {
 
 export interface DatabaseOptions {
   databaseUrl?: string | undefined;
+  /** TLS for PostgreSQL; 'auto' encrypts Supabase hosts (see postgresConfig). */
+  databaseSsl?: DatabaseSsl;
+  databaseCaCert?: string | undefined;
+  /** Connections per process. Keep it small on serverless platforms. */
+  poolMax?: number;
   /** Folder for PGlite files; 'memory' keeps everything in RAM (tests). */
   pgliteDir?: string | 'memory';
 }
@@ -41,11 +47,14 @@ export async function openDatabase(options: DatabaseOptions): Promise<Database> 
       import('pg'),
       import('drizzle-orm/node-postgres')
     ]);
-    const pool = new pg.Pool({
-      connectionString: options.databaseUrl,
-      max: 10,
-      idleTimeoutMillis: 30_000
-    });
+    const pool = new pg.Pool(
+      postgresConfig({
+        url: options.databaseUrl,
+        ssl: options.databaseSsl ?? 'auto',
+        caCert: options.databaseCaCert,
+        poolMax: options.poolMax ?? 10
+      })
+    );
     // A dropped idle connection must not take the process down.
     pool.on('error', (error) => console.error('[db] idle connection error:', error.message));
     database = {

@@ -133,11 +133,11 @@ Chưa có khoá mà muốn thử giao diện? `npm run dev:ai-stub` chạy một
 
 ### Triển khai
 
-| Nơi chạy             | Cách làm                                                                                                                                                                                                                                                                              |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Một máy chủ Node** | `BASE_PATH=/ npm run build && npm run build:server && npm start`. Một tiến trình, một cổng: API, trang web, và chuyển hướng `/app/*` về trang đăng nhập khi chưa có phiên. Đây là đường đã được kiểm thử đầu-cuối.                                                                    |
-| **Vercel**           | `vercel.json` build trang tĩnh và đưa `/api/*` vào hàm [`api/index.ts`](api/index.ts). Bắt buộc đặt `DATABASE_URL` (PostgreSQL), `APP_URL` và các biến `FREELMAPI_*` trỏ tới một freellmapi truy cập được từ internet. Cấu hình có sẵn nhưng **chưa được chạy thử trên Vercel thật**. |
-| **GitHub Pages**     | Chỉ phục vụ tệp tĩnh, nên [`deploy.yml`](.github/workflows/deploy.yml) build với `VITE_WORKSPACE=off`: có sáu công cụ, không có không gian làm việc.                                                                                                                                  |
+| Nơi chạy             | Cách làm                                                                                                                                                                                                                                                                                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Một máy chủ Node** | `BASE_PATH=/ npm run build && npm run build:server && npm start`. Một tiến trình, một cổng: API, trang web, và chuyển hướng `/app/*` về trang đăng nhập khi chưa có phiên. Đây là đường đã được kiểm thử đầu-cuối.                                                                                                                                     |
+| **Vercel**           | `vercel.json` build trang tĩnh và đưa `/api/*` vào hàm [`api/index.ts`](api/index.ts). Bắt buộc đặt `DATABASE_URL` (PostgreSQL, ví dụ Supabase — xem [`supabase/README.md`](supabase/README.md)), `APP_URL` và các biến `FREELMAPI_*` trỏ tới một freellmapi truy cập được từ internet. Cấu hình có sẵn nhưng **chưa được chạy thử trên Vercel thật**. |
+| **GitHub Pages**     | Chỉ phục vụ tệp tĩnh, nên [`deploy.yml`](.github/workflows/deploy.yml) build với `VITE_WORKSPACE=off`: có sáu công cụ, không có không gian làm việc.                                                                                                                                                                                                   |
 
 Biến môi trường đầy đủ ở [`.env.example`](.env.example).
 
@@ -149,6 +149,7 @@ index.html               Trang chủ: hành trình một ngày và sáu công c�
 app.html                 Không gian làm việc: đăng nhập, ghi chép, nhận xét
 api/index.ts             Điểm vào cho Vercel
 public/                  Biểu tượng, ảnh chia sẻ, manifest
+supabase/                Nơi lưu dữ liệu người dùng trên Supabase: bảng SQL, cấu hình CLI, hướng dẫn
 shared/                  Dùng chung cho trình duyệt và máy chủ: bốn loại ghi chép và tiêu chí,
                          thang điểm, so sánh trước/sau, kiểu dữ liệu của API
 server/
