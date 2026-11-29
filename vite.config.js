@@ -35,11 +35,39 @@ function stylesAfterSplash() {
   };
 }
 
+/**
+ * Shaders are imported as text (`?raw`) and compiled by the browser, so
+ * their comments and indentation would ship to every visitor. Strip both
+ * from the built bundle; preprocessor lines keep a line to themselves.
+ */
+function leanShaders() {
+  return {
+    name: 'blooom-lean-shaders',
+    apply: 'build',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!/\.glsl\?raw$/.test(id)) return null;
+      const source = JSON.parse(code.slice(code.indexOf('"'), code.lastIndexOf('"') + 1));
+      const lean = source
+        .replace(/\/\/.*$/gm, '')
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => (line.startsWith('#') ? `\n${line}\n` : `${line} `))
+        .join('')
+        .replace(/ {2,}/g, ' ')
+        .replace(/ ?([{}();,=*/<>?:]) ?/g, '$1')
+        .trim();
+      return { code: `export default ${JSON.stringify(lean)};`, map: null };
+    }
+  };
+}
+
 export default defineConfig(({ command, isPreview }) => ({
   // `vite preview` serves the built output, whose asset URLs already carry
   // BASE_PATH, so preview has to mirror the build.
   base: command === 'build' || isPreview ? BASE_PATH : '/',
-  plugins: [stylesAfterSplash()],
+  plugins: [leanShaders(), stylesAfterSplash()],
 
   // Preact through Vite's built-in Oxc transform: no Babel, no React plugin.
   // The automatic runtime imports `preact/jsx-runtime` on its own.

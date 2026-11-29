@@ -85,7 +85,7 @@ Ngoài ra hãy tự kiểm tra bằng tay:
 
 - [ ] Thử ở 375px và ở 1280px trở lên
 - [ ] Cuộn hết một ngày từ 05:30 tới 00:00 — không có chữ nào nằm trên nền khó đọc
-- [ ] Mở và đóng từng khí cụ bạn đã sửa, cả bằng nút "Về hành trình" lẫn nút quay lại của
+- [ ] Mở và đóng từng công cụ bạn đã sửa, cả bằng nút "Về hành trình" lẫn nút quay lại của
       trình duyệt
 - [ ] Bật "giảm chuyển động" của hệ điều hành và thử lại
 - [ ] Console trình duyệt không có lỗi mới
@@ -101,6 +101,6 @@ Ngoài ra hãy tự kiểm tra bằng tay:
 ## Báo lỗi
 
 Dùng [mẫu báo lỗi](https://github.com/gmtigrisva123/Blooom-Project/issues/new?template=bug_report.yml).
-Ghi rõ trình duyệt, kích thước màn hình, khí cụ nào và các bước tái hiện.
+Ghi rõ trình duyệt, kích thước màn hình, công cụ nào và các bước tái hiện.
 
 Với vấn đề bảo mật, đừng mở issue công khai — xem [SECURITY.md](SECURITY.md).

@@ -3,7 +3,7 @@ import { byId, INSTRUMENTS } from './instruments.js';
 import { LOADERS, ROOM_SKY } from './rooms.js';
 import { origin, navigate, href } from './router.js';
 import { sky } from '../gl/stage.js';
-import { toneAt } from '../gl/palette.js';
+import { toneAt } from '../gl/look.js';
 import { hourOf } from '../logic/format.js';
 import { motion } from '../engine/motion.js';
 import { Icon } from '../ui/Icon.jsx';
@@ -135,7 +135,7 @@ export function RoomShell({ id, params, closing, initial, onClosed, onClose }) {
             <span>Về hành trình</span>
           </button>
           <span class="room__crumb">
-            <span class="room__crumb-time">{inst.time}</span> · khí cụ {index + 1}/6
+            <span class="room__crumb-time">{inst.time}</span> · công cụ {index + 1}/6
           </span>
         </header>
 
@@ -150,7 +150,7 @@ export function RoomShell({ id, params, closing, initial, onClosed, onClose }) {
         <div class="room__body">
           {failed ? (
             <div class="room__error glass">
-              <p>Không tải được khí cụ này. Có thể mạng vừa chập chờn.</p>
+              <p>Không tải được công cụ này. Có thể mạng vừa chập chờn.</p>
               <button type="button" class="btn btn--primary" onClick={() => location.reload()}>
                 <Icon name="refresh" size={18} />
                 <span class="btn__label">Tải lại trang</span>

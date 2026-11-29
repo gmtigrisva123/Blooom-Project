@@ -7,7 +7,7 @@
     <title>Blooom — Cho một ngày dễ thở hơn</title>
     <meta
       name="description"
-      content="Sáu khí cụ nhỏ cho đời sống hôm nay: giờ nào không khí sạch để ra ngoài, giá thật của món đồ tính bằng giờ làm, một phút thở để bình tĩnh, số ngày còn lại bên bố mẹ, gỡ rối suy nghĩ trước khi ngủ và giờ ngủ hợp lý. Miễn phí, không tài khoản."
+      content="Sáu công cụ nhỏ cho đời sống hôm nay: giờ nào không khí sạch để ra ngoài, giá thật của món đồ tính bằng giờ làm, một phút thở để bình tĩnh, số ngày còn lại bên bố mẹ, gỡ rối suy nghĩ trước khi ngủ và giờ ngủ hợp lý. Miễn phí, không tài khoản."
     />
     <meta name="author" content="Viet Anh Ho" />
     <meta name="robots" content="index, follow" />
@@ -17,7 +17,7 @@
     <link rel="icon" href="%BASE_URL%favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
     <link rel="manifest" href="%BASE_URL%site.webmanifest" />
-    <meta name="theme-color" content="#0b1026" />
+    <meta name="theme-color" content="#2b3661" />
     <meta name="color-scheme" content="dark light" />
     <meta name="apple-mobile-web-app-title" content="Blooom" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -28,7 +28,7 @@
     <meta property="og:title" content="Blooom — Cho một ngày dễ thở hơn" />
     <meta
       property="og:description"
-      content="Không khí, tiền bạc, hơi thở, gia đình, suy nghĩ và giấc ngủ: sáu khí cụ nhỏ dọc một ngày."
+      content="Không khí, tiền bạc, hơi thở, gia đình, suy nghĩ và giấc ngủ: sáu công cụ nhỏ dọc một ngày."
     />
     <meta property="og:url" content="https://blooom-project.vercel.app/" />
     <meta property="og:image" content="https://blooom-project.vercel.app/og-image.png" />
@@ -39,7 +39,7 @@
     <meta name="twitter:title" content="Blooom — Cho một ngày dễ thở hơn" />
     <meta
       name="twitter:description"
-      content="Không khí, tiền bạc, hơi thở, gia đình, suy nghĩ và giấc ngủ: sáu khí cụ nhỏ dọc một ngày."
+      content="Không khí, tiền bạc, hơi thở, gia đình, suy nghĩ và giấc ngủ: sáu công cụ nhỏ dọc một ngày."
     />
     <meta name="twitter:image" content="https://blooom-project.vercel.app/og-image.png" />
 
@@ -49,7 +49,7 @@
         "@type": "WebApplication",
         "name": "Blooom",
         "url": "https://blooom-project.vercel.app/",
-        "description": "Sáu khí cụ nhỏ cho một ngày dễ thở hơn.",
+        "description": "Sáu công cụ nhỏ cho một ngày dễ thở hơn.",
         "applicationCategory": "HealthApplication",
         "operatingSystem": "Any",
         "inLanguage": "vi-VN",
@@ -68,23 +68,34 @@
     </script>
 
     <!--
-      Splash: the pre-dawn sky the WebGL scene opens on, painted in plain CSS so
-      it shows before any script arrives. The app adds .is-ready once the first
-      frame of the real sky is on screen, and the splash dissolves into it.
+      Splash: the sky the page opens on, a few minutes before sunrise, as a
+      plain CSS gradient so it shows before any script arrives. Its stops are
+      sampled from the same atmosphere model the WebGL scene renders
+      (src/gl/atmosphere.js, hour 05:49, horizon at 30%), so when the app
+      adds .is-ready the splash dissolves into the real frame without a jump.
     -->
     <style>
       html {
-        background: #070b1f;
+        background: #2b3661;
       }
       #splash {
         position: fixed;
         inset: 0;
         z-index: 1000;
-        display: grid;
-        place-items: center;
-        background:
-          radial-gradient(120% 60% at 50% 105%, #6b4a78 0%, rgba(107, 74, 120, 0) 60%),
-          linear-gradient(#050816 0%, #0d1435 55%, #2a2457 100%);
+        background: linear-gradient(
+          180deg,
+          #2b3661 0%,
+          #343f6b 15%,
+          #424e78 30%,
+          #5c6585 45%,
+          #797b87 55%,
+          #978c74 62%,
+          #ab8d4e 67%,
+          #ac823a 69.6%,
+          #5a4a45 70.2%,
+          #1f2140 76%,
+          #0a0c1c 100%
+        );
         transition:
           opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
           visibility 0.9s;
@@ -94,26 +105,24 @@
         visibility: hidden;
         pointer-events: none;
       }
+      /* First light: a hairline on the horizon that slowly widens. */
       #splash i {
-        width: 18vmin;
-        height: 18vmin;
-        max-width: 140px;
-        max-height: 140px;
-        border-radius: 50%;
-        background: radial-gradient(
-          circle at 38% 34%,
-          #fff6e6 0%,
-          #ffc9a3 32%,
-          #f08a8a 64%,
-          rgba(240, 138, 138, 0) 72%
-        );
-        filter: blur(0.5px);
-        animation: splash-breathe 3.2s ease-in-out infinite;
+        position: absolute;
+        left: 20%;
+        top: 70%;
+        width: 60%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, #ffe2b0, transparent);
+        animation: splash-light 2.2s ease-in-out infinite alternate;
       }
-      @keyframes splash-breathe {
-        50% {
-          transform: scale(1.18);
-          opacity: 0.82;
+      @keyframes splash-light {
+        from {
+          transform: scaleX(0.15);
+          opacity: 0.35;
+        }
+        to {
+          transform: scaleX(1);
+          opacity: 1;
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -128,7 +137,7 @@
     <div id="app"></div>
     <noscript>
       <p style="color: #f6f1e7; font: 18px/1.5 system-ui; padding: 24px">
-        Blooom cần JavaScript để vẽ bầu trời và chạy các khí cụ. Bạn hãy bật JavaScript nhé.
+        Blooom cần JavaScript để vẽ bầu trời và chạy các công cụ. Bạn hãy bật JavaScript nhé.
       </p>
     </noscript>
     <script type="module" src="/src/main.jsx"></script>
