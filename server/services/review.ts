@@ -73,7 +73,7 @@ export function gatewayErrorToApi(error: GatewayError, now: Date): ApiError {
       const retryAt = new Date(now.getTime() + (error.retryAfterMs ?? 60_000));
       return {
         code: 'ai_paused',
-        message: `AI đang tạm nghỉ vì lượt dùng lúc này đã hết. ${safe} Bạn thử lại sau ít phút nhé.`,
+        message: `AI đang tạm nghỉ vì lượt dùng lúc này đã hết. ${safe}`,
         retryAt: retryAt.toISOString()
       };
     }

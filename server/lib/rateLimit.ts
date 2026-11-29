@@ -44,6 +44,12 @@ export async function hitRateLimit(
   };
 }
 
+/** Counters whose window closed long ago are only dead rows. */
+export async function sweepRateLimits(db: Db, now: Date): Promise<void> {
+  const cutoff = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
+  await db.execute(sql`delete from rate_limits where window_start < ${cutoff}::timestamptz`);
+}
+
 export async function clearRateLimit(db: Db, key: string): Promise<void> {
   await db.execute(sql`delete from rate_limits where key = ${key}`);
 }

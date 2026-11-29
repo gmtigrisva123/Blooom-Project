@@ -49,6 +49,11 @@ export function createApp(deps: Deps) {
   guarded.route('/workspaces', workspaceRoutes(deps));
   guarded.route('/', recordRoutes(deps));
   api.route('/', guarded);
+  // Anything else under /api is a JSON 404. Without this an unknown API path
+  // would fall through to the static site and come back as a page of HTML.
+  api.all('*', () => {
+    throw new AppError(404, 'not_found', 'Không tìm thấy đường dẫn này.');
+  });
 
   const app = new Hono();
   app.route(`${deps.env.basePath}api`, api);

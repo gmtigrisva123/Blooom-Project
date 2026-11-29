@@ -5,7 +5,14 @@
  */
 import { handle } from 'hono/vercel';
 import { bootstrap } from '../server/app.js';
-import { loadEnv } from '../server/env.js';
+import { EnvError, loadEnv } from '../server/env.js';
+
+// A serverless function has no disk to keep the embedded database on.
+if (!process.env.DATABASE_URL) {
+  throw new EnvError(
+    'Thiếu DATABASE_URL. Trên Vercel, Blooom cần một cơ sở dữ liệu PostgreSQL (Neon, Supabase…).'
+  );
+}
 
 // Built once per warm instance and reused across invocations.
 const ready = bootstrap(loadEnv({ TRUST_PROXY: '1', ...process.env })).then(({ app }) =>

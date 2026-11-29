@@ -124,7 +124,8 @@ export function authRoutes(deps: Deps) {
       );
     } catch (error) {
       // Two sign-ups for the same address raced; the unique index decided.
-      if (String((error as { code?: string }).code) === '23505') {
+      const failure = error as { code?: string; cause?: { code?: string } };
+      if ((failure.code ?? failure.cause?.code) === '23505') {
         throw new AppError(
           409,
           'email_taken',

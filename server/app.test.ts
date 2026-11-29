@@ -90,6 +90,16 @@ describe('accounts and sessions', () => {
     assert.equal((await client.post('/api/workspaces', { name: 'x' })).status, 401);
   });
 
+  test('an unknown API path is a JSON 404, signed in or not', async () => {
+    const anonymous = await h.client().get<ApiErrorBody>('/api/khong-co');
+    assert.equal(anonymous.status, 401);
+    const { client } = await signUp(h, 'lost@example.com');
+    const reply = await client.get<ApiErrorBody>('/api/khong-co/duong-nay');
+    assert.equal(reply.status, 404);
+    assert.equal(reply.body.error.code, 'not_found');
+    assert.match(reply.headers.get('content-type') ?? '', /application\/json/);
+  });
+
   test('sign-up validates each field in plain words', async () => {
     const reply = await h.client().post<ApiErrorBody>('/api/auth/signup', {
       name: ' ',
@@ -816,6 +826,25 @@ describe('AI reviews through the gateway', () => {
       criterionId: target
     });
     assert.equal(none.status, 409);
+  });
+
+  test('one account cannot run a pile of reviews at the same time', async () => {
+    const note = await newNote(client, workspaceId);
+    const path = `/api/records/${note.id}/evaluations`;
+    // Two streams that never get an answer hold both slots…
+    h.fake.enqueue({ kind: 'hang' }, { kind: 'hang' }, { kind: 'hang' }, { kind: 'hang' });
+    const first = client.events(path, { scope: 'full' });
+    const second = client.events(path, { scope: 'full' });
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    // …so a third is turned away before anything is sent upstream.
+    const third = await client.events(path, { scope: 'full' });
+    assert.equal(third.status, 429);
+    assert.equal((third.body as ApiErrorBody).error.code, 'ai_busy');
+    // Each of the two times out, retries into the next "hang", and finally
+    // succeeds on its third attempt; the slots are free again afterwards.
+    done((await first).events);
+    done((await second).events);
+    done((await client.events(path, { scope: 'full' })).events);
   });
 
   test('usage and the overview reflect what actually happened', async () => {

@@ -134,6 +134,10 @@ export function recordRoutes(deps: Deps) {
     now: deps.now,
     hourlyLimit: deps.env.ai.hourlyLimit
   };
+  // Reviews in flight per account. The hourly limit counts finished reviews,
+  // so without this a burst of parallel requests could slip past it.
+  const inFlight = new Map<string, number>();
+  const MAX_PARALLEL_REVIEWS = 2;
 
   // ---------- Notes ----------
 
@@ -369,6 +373,13 @@ export function recordRoutes(deps: Deps) {
     const user = c.get('user');
     const record = await ownedRecord(db, user, c.req.param('id'));
     await assertCanReview(reviewDeps, user, record);
+    if ((inFlight.get(user.id) ?? 0) >= MAX_PARALLEL_REVIEWS) {
+      throw new AppError(
+        429,
+        'ai_busy',
+        'Blooom đang nhận xét ghi chép khác của bạn. Chờ lượt đó xong rồi thử lại nhé.'
+      );
+    }
 
     let events: AsyncGenerator<EvalEvent, void, void>;
     const controller = new AbortController();
@@ -394,6 +405,7 @@ export function recordRoutes(deps: Deps) {
 
     c.header('X-Accel-Buffering', 'no');
     c.header('Cache-Control', 'no-cache, no-transform');
+    inFlight.set(user.id, (inFlight.get(user.id) ?? 0) + 1);
     return streamSSE(c, async (stream) => {
       stream.onAbort(() => controller.abort());
       try {
@@ -402,6 +414,9 @@ export function recordRoutes(deps: Deps) {
         }
       } finally {
         controller.abort();
+        const left = (inFlight.get(user.id) ?? 1) - 1;
+        if (left > 0) inFlight.set(user.id, left);
+        else inFlight.delete(user.id);
       }
     });
   });

@@ -16,6 +16,7 @@ import { deleteExpiredSessions } from './auth/sessions.js';
 import { bootstrap } from './app.js';
 import { EnvError, loadEnv } from './env.js';
 import { currentSession } from './http.js';
+import { sweepRateLimits } from './lib/rateLimit.js';
 
 try {
   process.loadEnvFile();
@@ -84,8 +85,12 @@ async function main() {
     app.get(`${base}*`, html(landing));
   }
 
-  // Expired sessions are dead weight; sweep them now and then.
-  const sweep = () => deleteExpiredSessions(deps.db, new Date()).catch(() => undefined);
+  // Expired sessions and old throttle counters are dead weight; sweep them now and then.
+  const sweep = () =>
+    Promise.all([
+      deleteExpiredSessions(deps.db, new Date()),
+      sweepRateLimits(deps.db, new Date())
+    ]).catch(() => undefined);
   void sweep();
   const sweeper = setInterval(sweep, 6 * 60 * 60 * 1000);
   sweeper.unref();
