@@ -34,8 +34,8 @@ const KEYS = [
   [-18, 0.045],
   [-12, 0.06],
   [-6, 0.11],
-  [0, 0.16],
-  [5, 0.22],
+  [0, 0.17],
+  [5, 0.25],
   [15, 0.3]
 ];
 function meterKey(sunDeg) {
@@ -53,8 +53,8 @@ function meterKey(sunDeg) {
 /** Where the meter looks: five spots across the frame, weighted to the middle. */
 const METER = [
   [0.5, 0.56],
-  [0.22, 0.7],
-  [0.78, 0.7],
+  [0.22, 0.66],
+  [0.78, 0.66],
   [0.3, 0.34],
   [0.7, 0.34]
 ];
@@ -78,8 +78,10 @@ export function createLook() {
     sunDeg: 0,
     /** Sun in the frame: u, v in 0..1 (v up) and 0..1 for how much of it is in view. */
     sunScreen: { u: 0.5, v: 0.5, seen: 0 },
-    /** Display-referred luminance behind the copy, 0..1. */
-    backdrop: 0,
+    /** How bright the finished picture is (0..1) left, right and top of frame. */
+    backdropL: 0,
+    backdropR: 0,
+    backdropTop: 0,
     lights: [
       { dir: null, e: null },
       // Moonlight is too faint for its second bounce to need the lift.
@@ -174,18 +176,25 @@ export function frameLook(look, p) {
 
   // Meter the frame.
   let logSum = 0;
-  let centre = 0;
+  let left = 0;
+  let right = 0;
   for (let i = 0; i < METER.length; i++) {
     ray(cam, METER[i][0], METER[i][1], dir);
     if (dir[1] < 0) dir[1] = -dir[1];
     skyRadiance(dir, lights, look.mie, tmp);
     const lum = luminance(tmp);
-    if (i === 0) centre = lum;
+    if (i === 1) left = lum;
+    if (i === 2) right = lum;
     logSum += Math.log(lum + 1e-7) * (i === 0 ? 2 : 1);
   }
   const mean = Math.max(Math.exp(logSum / (METER.length + 1)), 1e-9);
   look.exposure = (meterKey(sunDeg) * (1 - 0.22 * (p.cloud ?? 0))) / mean;
-  look.backdrop = filmic(centre * look.exposure);
+  look.backdropL = filmic(left * look.exposure);
+  look.backdropR = filmic(right * look.exposure);
+  ray(cam, 0.5, 0.92, dir);
+  if (dir[1] < 0) dir[1] = -dir[1];
+  skyRadiance(dir, lights, look.mie, tmp);
+  look.backdropTop = filmic(luminance(tmp) * look.exposure);
 
   project(cam, look.sunDir, proj);
   const inFrame = Math.min(proj.u, 1 - proj.u, proj.v, 1 - proj.v);
@@ -201,13 +210,24 @@ const probe = createLook();
 const toneCache = new Map();
 const cssCache = new Map();
 
-/** 'dark' ink when the sky behind the copy is bright enough for it, else 'light'. */
+/**
+ * Which ink reads on a backdrop of the given brightness: 'dark' on a bright
+ * sky, 'light' on a dim one. Passing the ink in use adds hysteresis, so type
+ * never flickers between the two while the light hovers near the boundary.
+ */
+export function inkFor(backdrop, current) {
+  if (current === 'dark') return backdrop < 0.15 ? 'light' : 'dark';
+  if (current === 'light') return backdrop > 0.24 ? 'dark' : 'light';
+  return backdrop > 0.2 ? 'dark' : 'light';
+}
+
+/** The ink for an hour under a clear sky, framed the usual way. */
 export function toneAt(hour) {
   const key = Math.round((((hour % 24) + 24) % 24) * 30);
   let tone = toneCache.get(key);
   if (!tone) {
     frameLook(probe, { hour: key / 30, horizon: -0.2, aspect: 1.6 });
-    tone = probe.backdrop > 0.2 ? 'dark' : 'light';
+    tone = inkFor((probe.backdropL + probe.backdropR) / 2);
     toneCache.set(key, tone);
   }
   return tone;

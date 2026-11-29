@@ -2,16 +2,19 @@
  * The six instruments, in the order a day meets them. This list drives the
  * landing chapters, the menu, the day rail, the finale index and the rooms.
  *
- * `hour` is when the instrument is most useful (its chapter is centred on
- * it); `range` is the stretch of sky hours its chapter scrolls through;
- * `window` is the span of the real day in which the hero suggests it;
- * `sky` is the hour the sky shows while its room is open ('live' = now).
+ * `hour` is when the instrument is most useful: its chapter holds the sky
+ * around that hour while it is being read. `range` is the whole stretch of
+ * sky hours the chapter scrolls through, the ends being where it hands over
+ * to its neighbours. `window` is the span of the real day in which the hero
+ * suggests it; `sky` is the hour the sky shows while its room is open
+ * ('live' = now). `ask` is the one question the instrument answers.
  */
 export const INSTRUMENTS = [
   {
     id: 'troi',
-    range: [7.4, 10.8],
+    range: [6.3, 9.5],
     title: 'Trời hôm nay',
+    ask: 'Giờ nào không khí sạch?',
     time: '06:30',
     hour: 6.5,
     window: [4.5, 10],
@@ -24,8 +27,9 @@ export const INSTRUMENTS = [
   },
   {
     id: 'gia-that',
-    range: [10.8, 14.2],
+    range: [9.5, 13.9],
     title: 'Giá thật',
+    ask: 'Món này tốn mấy giờ làm?',
     time: '12:30',
     hour: 12.5,
     window: [10, 14],
@@ -38,8 +42,9 @@ export const INSTRUMENTS = [
   },
   {
     id: 'tho',
-    range: [14.2, 17.0],
+    range: [13.9, 16.6],
     title: 'Thở',
+    ask: 'Một phút để bình tĩnh lại',
     time: '15:00',
     hour: 15,
     window: [14, 18],
@@ -52,10 +57,11 @@ export const INSTRUMENTS = [
   },
   {
     id: 'con-bao-nhieu',
-    range: [17.0, 19.9],
+    range: [16.6, 20.2],
     title: 'Còn bao nhiêu lần',
-    time: '19:00',
-    hour: 19,
+    ask: 'Còn mấy lần gặp bố mẹ?',
+    time: '18:00',
+    hour: 18,
     window: [18, 20.5],
     sky: 18.15,
     accent: '#ffad8f',
@@ -66,8 +72,9 @@ export const INSTRUMENTS = [
   },
   {
     id: 'go-roi',
-    range: [19.9, 22.9],
+    range: [20.2, 23.1],
     title: 'Gỡ rối',
+    ask: 'Trút suy nghĩ trước khi ngủ',
     time: '22:30',
     hour: 22.5,
     window: [20.5, 23],
@@ -80,8 +87,9 @@ export const INSTRUMENTS = [
   },
   {
     id: 'dem-nay',
-    range: [22.9, 23.96],
+    range: [23.1, 23.9],
     title: 'Đêm nay',
+    ask: 'Ngủ lúc nào để dậy khoẻ?',
     time: '23:30',
     hour: 23.5,
     window: [23, 4.5],

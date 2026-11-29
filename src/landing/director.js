@@ -16,44 +16,34 @@ const NEUTRAL = {
   haze: 0,
   cloud: 1,
   pointer: 1,
-  bodyShift: 0
+  bodyShift: 1,
+  bodyX: 0.5
 };
+
+/** How far the middle of the screen has travelled through a section, 0..1. */
+export const centre = (s) => (scroll.y + scroll.vh * 0.5 - s.top) / s.height;
 
 /**
  * Hand the sky to whichever section the middle of the screen is in.
  * @param {object} s  measured scene
- * @param {[number, number]} hours  sky hour at the section's top and bottom
- * @param {(c: number) => object} [program]  extra sky values for centre progress c
+ * @param {(c: number) => object} program  sky values (hour included) for centre progress c
+ * @returns {number} the centre progress, so the caller can reuse it
  */
-export function steerSky(s, hours, program) {
-  if (!journey.owns) return;
-  const c = (scroll.y + scroll.vh * 0.5 - s.top) / s.height;
-  if (c < 0 || c >= 1) return;
-  sky.set({ ...NEUTRAL, hour: lerp(hours[0], hours[1], c), ...(program ? program(c) : null) });
+export function steerSky(s, program) {
+  const c = centre(s);
+  if (journey.owns && c >= 0 && c < 1) sky.set({ ...NEUTRAL, ...program(c) });
+  return c;
 }
 
 /**
- * Where the pinned window of a section sits in pass progress: [lo, hi].
- * For a section taller than the screen this is while its sticky stage is
- * pinned; for a shorter one, while it is entirely on screen.
+ * The hour of a chapter as it scrolls by. The day does not pass evenly: a
+ * chapter hurries in from its neighbour's hour, then holds the sky near its
+ * own (from `a` to `b`) for the long middle stretch in which it is read,
+ * and hurries on. `start` and `end` are shared with the chapters either
+ * side, so the day stays one unbroken take.
  */
-export function pinWindow(s) {
-  const total = s.height + scroll.vh;
-  const a = scroll.vh / total;
-  const b = s.height / total;
-  return a < b ? [a, b] : [b, a];
+export function dwell(c, [start, a, b, end]) {
+  if (c < 0.22) return lerp(start, a, clamp(c / 0.22));
+  if (c < 0.78) return lerp(a, b, (c - 0.22) / 0.56);
+  return lerp(b, end, clamp((c - 0.78) / 0.22));
 }
-
-/** Current top of a section's sticky stage, in viewport pixels. */
-export function stageTop(s) {
-  const t = s.top - scroll.y;
-  if (t > 0) return t;
-  const over = -t - Math.max(0, s.height - scroll.vh);
-  return over > 0 ? -over : 0;
-}
-
-/** Local progress inside the pinned window. */
-export const pinned = (p, s) => {
-  const [lo, hi] = pinWindow(s);
-  return clamp((p - lo) / (hi - lo));
-};

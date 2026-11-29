@@ -3,7 +3,8 @@ import { Logo } from './Logo.jsx';
 import { Icon } from './Icon.jsx';
 import { useFrame } from '../lib/hooks.js';
 import { sky } from '../gl/stage.js';
-import { toneAt } from '../gl/look.js';
+import { inkFor } from '../gl/look.js';
+import { skyLook } from '../gl/sky.js';
 import { formatClock } from '../logic/format.js';
 import { INSTRUMENTS } from '../app/instruments.js';
 import { BASE, navigate } from '../app/router.js';
@@ -54,7 +55,7 @@ function useSkyTone(ref, enabled = true) {
   const tone = useRef('');
   useFrame(() => {
     if (!enabled || !ref.current) return;
-    const t = toneAt(sky.cur.hour);
+    const t = inkFor(skyLook.backdropTop, tone.current);
     if (t === tone.current) return;
     tone.current = t;
     ref.current.classList.toggle('tone-light', t === 'light');
@@ -84,10 +85,10 @@ export function Header({ menuOpen, onMenu, hidden }) {
         class="bar__menu glass"
         aria-expanded={menuOpen}
         aria-controls="menu"
-        aria-label={menuOpen ? 'Đóng danh sách khí cụ' : 'Mở danh sách sáu khí cụ'}
+        aria-label={menuOpen ? 'Đóng danh sách công cụ' : 'Mở danh sách sáu công cụ'}
         onClick={onMenu}
       >
-        <span class="bar__menu-label">{menuOpen ? 'Đóng' : 'Khí cụ'}</span>
+        <span class="bar__menu-label">{menuOpen ? 'Đóng' : 'Sáu công cụ'}</span>
         <span class={`burger ${menuOpen ? 'is-open' : ''}`} aria-hidden="true">
           <i />
           <i />
@@ -97,15 +98,20 @@ export function Header({ menuOpen, onMenu, hidden }) {
   );
 }
 
-/** Jump the journey to an instrument's chapter, landing in its pinned rest. */
+/** Jump the journey to an instrument's chapter, centred in the screen. */
 export function goToChapter(id) {
   const el = document.getElementById(`ch-${id}`);
   if (!el) return;
-  const top = el.getBoundingClientRect().top + scroll.y;
-  scrollToY(top + Math.max(0, el.offsetHeight - scroll.vh) * 0.32);
+  const r = el.getBoundingClientRect();
+  // A chapter taller than the screen (stacked on a phone) starts at its top.
+  scrollToY(
+    r.top +
+      scroll.y +
+      Math.max(0, (r.height - scroll.vh) / 2) * (r.height > scroll.vh * 1.15 ? 0 : 1)
+  );
 }
 
-/** Desktop-only rail: the day's six stops, the current one lit. */
+/** Desktop-only rail: six dots down the right edge, the current stop lit. */
 export function DayRail({ hidden }) {
   const ref = useRef(null);
   const active = useRef(-1);
@@ -114,7 +120,7 @@ export function DayRail({ hidden }) {
   useFrame(() => {
     if (!ref.current) return;
     const raw = sky.target.hour;
-    const isAway = raw < 6.6 || raw >= 23.95 || raw < 4;
+    const isAway = raw < INSTRUMENTS[0].range[0] || raw >= INSTRUMENTS.at(-1).range[1];
     if (isAway !== away.current) {
       away.current = isAway;
       ref.current.classList.toggle('is-away', isAway);
@@ -150,9 +156,10 @@ export function DayRail({ hidden }) {
                 goToChapter(it.id);
               }}
             >
-              <span class="rail__time">{it.time}</span>
               <span class="rail__dot" aria-hidden="true" />
-              <span class="rail__name">{it.title}</span>
+              <span class="rail__name">
+                <span class="rail__time">{it.time}</span> {it.title}
+              </span>
             </a>
           </li>
         ))}
@@ -198,13 +205,13 @@ export function Menu({ open, onClose }) {
       class={`menu tone-light ${open ? 'is-open' : ''}`}
       role="dialog"
       aria-modal="true"
-      aria-label="Sáu khí cụ"
+      aria-label="Sáu công cụ"
       aria-hidden={!open}
       inert={!open}
       data-scroll-native
     >
       <div class="menu__inner">
-        <p class="menu__eyebrow">Sáu khí cụ, xếp theo giờ trong ngày</p>
+        <p class="menu__eyebrow">Sáu công cụ, xếp theo giờ trong ngày</p>
         <ol class="menu__list" role="list">
           {INSTRUMENTS.map((it, i) => (
             <li key={it.id} style={{ '--i': i, '--accent': it.accent }}>
@@ -220,7 +227,7 @@ export function Menu({ open, onClose }) {
               >
                 <span class="menu__time">{it.time}</span>
                 <span class="menu__title">{it.title}</span>
-                <span class="menu__line">{it.tagline}</span>
+                <span class="menu__line">{it.ask}</span>
                 <Icon name="arrowUpRight" size={26} class="menu__arrow" />
               </a>
             </li>

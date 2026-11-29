@@ -408,7 +408,7 @@ vec4 moonDisk(vec3 rd, float px) {
 
 // What a real lens does with a light it cannot hold: a tight core, a wide
 // veil, and the faint spikes of the aperture blades.
-vec3 glare(vec3 rd, vec3 L, vec3 irr, float radius, vec2 fromLight, float blades) {
+vec3 glare(vec3 rd, vec3 L, vec3 irr, float radius, vec2 fromLight, float blades, float hot) {
   float theta = acos(clamp(dot(rd, L), -1.0, 1.0)) / radius;
   float core = exp(-theta * theta * 0.28);
   float veil = 1.0 / (1.0 + theta * theta * 0.5);
@@ -416,7 +416,7 @@ vec3 glare(vec3 rd, vec3 L, vec3 irr, float radius, vec2 fromLight, float blades
   float ang = atan(fromLight.y, fromLight.x);
   float spikes = pow(abs(cos(ang * 7.0)), 50.0) * (0.6 + 0.4 * cos(ang * 3.0 + 1.0));
   spikes *= blades * exp(-theta * 0.11) / (1.0 + theta * 0.5);
-  return irr * (core * 22.0 + veil * 0.7 + wide * 0.022 + spikes * 0.16);
+  return irr * (core * hot + veil * 0.7 + wide * 0.022 + spikes * 0.16);
 }
 
 float blade(vec2 p, vec2 c, float r) {
@@ -578,14 +578,14 @@ void main() {
   float sunUp = smoothstep(-SUN_R * 1.2, SUN_R * 0.8, uSunDir.y);
   vec3 sunSeen = uSunGround * sunUp * cloudGap(normalize(uSunDir + vec3(0.0, 0.03, 0.0)));
   if (sunSeen.r > 1e-5) {
-    col += glare(rd, uSunDir, sunSeen, SUN_R, q - uSunScreen.xy, 1.0);
+    col += glare(rd, uSunDir, sunSeen, SUN_R, q - uSunScreen.xy, 1.0, 22.0);
     if (uSunScreen.z > 0.001) col += ghosts(q, vec2(0.5 * aspect, 0.5)) * sunSeen * uSunScreen.z * 0.22;
   }
   float moonUp = smoothstep(-MOON_R, MOON_R, uMoonDir.y) * uNight;
   if (moonUp > 0.001) {
-    vec3 moonSeen = vec3(0.8, 0.86, 1.0) * moonUp * 0.02 / uExposure *
+    vec3 moonSeen = vec3(0.8, 0.86, 1.0) * moonUp * 0.045 / uExposure *
       cloudGap(normalize(uMoonDir + vec3(0.0, 0.03, 0.0)));
-    col += glare(rd, uMoonDir, moonSeen, MOON_R, vec2(1.0, 0.0), 0.0);
+    col += glare(rd, uMoonDir, moonSeen, MOON_R, vec2(1.0, 0.0), 0.0, 1.5);
   }
 
   // Exposure, natural vignetting, film response.

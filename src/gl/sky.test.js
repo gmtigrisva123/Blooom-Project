@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { skyRadiance, lightAt, aerosol, luminance, SUN_E, CAM_R } from './atmosphere.js';
 import { sunAt, moonAt, degrees, SUNRISE, SUNSET } from './ephemeris.js';
 import { camera, ray, directionAt, project } from './camera.js';
-import { createLook, frameLook, toneAt, skyCss } from './look.js';
+import { createLook, frameLook, toneAt, inkFor, skyCss } from './look.js';
 
 const RAD = Math.PI / 180;
 const at = (az, el) => [
@@ -103,6 +103,11 @@ test('exposure opens up as the light goes, and ink follows the sky', () => {
   assert.equal(toneAt(9), 'dark');
   assert.equal(toneAt(23), 'light');
   assert.equal(toneAt(4), 'light');
+  // Near the boundary the ink in use is kept.
+  assert.equal(inkFor(0.2, 'light'), 'light');
+  assert.equal(inkFor(0.2, 'dark'), 'dark');
+  assert.equal(inkFor(0.3, 'light'), 'dark');
+  assert.equal(inkFor(0.1, 'dark'), 'light');
 });
 
 test('every hour of the day yields a finite frame and CSS colours', () => {
@@ -111,7 +116,8 @@ test('every hour of the day yields a finite frame and CSS colours', () => {
     frameLook(look, { hour, horizon: 0.2, aspect: 0.5, haze: 0.4, portrait: true });
     for (const v of [
       look.exposure,
-      look.backdrop,
+      look.backdropL,
+      look.backdropTop,
       ...look.ambient,
       ...look.hazeC,
       ...look.sunDir
