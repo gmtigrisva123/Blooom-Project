@@ -99,15 +99,24 @@ float slant(float r, float mu, float H) {
   return H * (2.0 * rho0 * chapman(x * s, 0.0) - rho * chapman(x, -mu));
 }
 
-// Fraction of a light above the atmosphere that reaches a point.
-vec3 lightAt(float r, float mu) {
+// Ozone met on the way out to space, as a length of full-strength layer (km).
+float ozonePath(float r, float mu) {
   float rp = r * sqrt(max(1.0 - mu * mu, 0.0));
   float q = rp / RO;
   float above = smoothstep(17.5, 32.5, r - RG);
   float crossings = mu >= 0.0 ? 1.0 - above : 1.0 + above;
-  float ozone = 15.0 * inversesqrt(max(1.0 - q * q, 0.0012)) * crossings *
+  return 15.0 * inversesqrt(max(1.0 - q * q, 0.0012)) * crossings *
     (1.0 - smoothstep(RO, RO + 12.0, rp));
-  return exp(-(BR * slant(r, mu, HR) + uMie.rgb * slant(r, mu, HM) + BO * ozone));
+}
+
+// Fraction of a light above the atmosphere that reaches a point.
+vec3 lightAt(float r, float mu) {
+  return exp(-(BR * slant(r, mu, HR) + uMie.rgb * slant(r, mu, HM) + BO * ozonePath(r, mu)));
+}
+
+// The same well above the haze layer, where aerosols no longer count.
+vec3 lightAloft(float r, float mu) {
+  return exp(-(BR * slant(r, mu, HR) + BO * ozonePath(r, mu)));
 }
 
 float phaseMie(float c) {
@@ -157,7 +166,7 @@ void atmosphere(vec3 rd, float tSplit, out vec3 front, out vec3 back, out vec3 t
       vec3 l = lightAt(r, muL);
       // Light that has scattered more than once still reaches air the sun
       // itself no longer touches: taken as the direct light a little higher up.
-      vec3 multi = lightAt(r + MULTI_LIFT, muL) * MULTI;
+      vec3 multi = lightAloft(r + MULTI_LIFT, muL) * MULTI;
       src += uSunE * (BR * dR * (l * prS + multi) + uMie.a * dM * (l * pmS + multi * MIE_MULTI));
     }
     if (moonOn) {
@@ -202,6 +211,16 @@ float altoDensity(vec2 p, float lod) {
   float body = smoothstep(0.78 - cover * 0.5, 1.0 - cover * 0.42, field * 0.82 + broad * 0.18);
   float cells = smoothstep(0.18, 0.62, puffs + body * 0.28);
   return body * mix(0.16, 1.0, cells);
+}
+
+// The same fields without their puffs: enough for shadows and shafts, at a
+// third of the texture reads.
+float altoCoarse(vec2 p, float lod) {
+  vec2 w = p + vec2(uTime * 0.035, uTime * 0.012);
+  float broad = textureLod(uCloudTex, w / 190.0 + 0.31, 0.0).a;
+  float field = textureLod(uCloudTex, w / 67.0, lod).r;
+  float cover = uCloud * (0.35 + 1.1 * smoothstep(0.32, 0.7, broad));
+  return smoothstep(0.78 - cover * 0.5, 1.0 - cover * 0.42, field * 0.82 + broad * 0.18) * 0.72;
 }
 
 float cirrusDensity(vec2 p, float lod) {
@@ -261,8 +280,8 @@ vec4 clouds(vec3 rd, out float tHit) {
       // Neighbouring cloud between this point and the light dims it: the
       // difference between a flat sheet and one with lit and shaded flanks.
       vec2 toward = key.xz / max(abs(key.y), 0.12) * 0.35;
-      shade = (altoDensity(pos.xz + toward, lod + 1.0) * 0.6 +
-        altoDensity(pos.xz + toward * 2.4, lod + 2.0) * 0.4) * ALTO_TAU * 0.16;
+      shade = (altoCoarse(pos.xz + toward, lod + 1.0) * 0.6 +
+        altoCoarse(pos.xz + toward * 2.4, lod + 2.0) * 0.4) * ALTO_TAU * 0.22;
     }
     if (tau < 0.002) continue;
     float alpha = 1.0 - exp(-tau / muV);
@@ -289,27 +308,27 @@ float cloudGap(vec3 d) {
   float mu = max(d.y, 0.03);
   float tA = shellHit(mu, ALTO_H);
   float tC = shellHit(mu, CIRRUS_H);
-  float tau = altoDensity(d.xz * tA, 2.0) * ALTO_TAU + cirrusDensity(d.xz * tC, 2.0) * CIRRUS_TAU;
+  float tau = altoCoarse(d.xz * tA, 2.0) * ALTO_TAU * 1.3 + cirrusDensity(d.xz * tC, 2.0) * CIRRUS_TAU;
   return exp(-tau / max(d.y, 0.12));
 }
 
 // Crepuscular rays: walk from this pixel toward the sun and see how much of
 // the way is under cloud. Shadowed air does not glow, which draws the shafts.
+#if RAYS > 0
 float shafts(vec3 rd, float jitter) {
   float lit = 0.0;
   float wsum = 0.0;
   for (int i = 0; i < RAYS; i++) {
     float k = (float(i) + jitter) / float(RAYS);
     vec3 d = normalize(mix(rd, uSunDir, k * 0.94));
-    float mu = max(d.y, 0.03);
-    float t = shellHit(mu, ALTO_H);
-    float dens = altoDensity(d.xz * t, 2.5);
+    float t = shellHit(max(d.y, 0.03), ALTO_H);
     float w = 1.0 - 0.5 * k;
-    lit += exp(-dens * ALTO_TAU * 0.8) * w;
+    lit += exp(-altoCoarse(d.xz * t, 2.5) * ALTO_TAU * 1.1) * w;
     wsum += w;
   }
   return lit / wsum;
 }
+#endif
 
 // -------------------------------------------------------------- stars ----
 
@@ -500,6 +519,13 @@ void main() {
   vec3 rd = cameraRay(uv);
   float jitter = hash12(gl_FragCoord.xy + 17.0);
 
+  // How much of each light clears the clouds: one look per light, shared by
+  // the water, the glare and the flares.
+  float sunUp = smoothstep(-SUN_R * 1.2, SUN_R * 0.8, uSunDir.y);
+  float gapSun = uSunGround.r > 1e-6 ? cloudGap(normalize(uSunDir + vec3(0.0, 0.03, 0.0))) : 1.0;
+  float moonUp = smoothstep(-MOON_R, MOON_R, uMoonDir.y) * uNight;
+  float gapMoon = moonUp > 0.001 ? cloudGap(normalize(uMoonDir + vec3(0.0, 0.03, 0.0))) : 1.0;
+
   bool sea = rd.y < 0.0;
   vec3 dir = rd;
   vec3 seaSpec = vec3(0.0);
@@ -530,11 +556,10 @@ void main() {
     fresnel = 0.02 + 0.98 * pow(1.0 - max(dot(-rd, n), 0.0), 5.0);
 
     // Cloud shadows slide over the water with the decks that cast them.
-    vec3 Ls = uSunE.g > 0.0 ? uSunDir : uMoonDir;
-    float lit = cloudGap(normalize(Ls + vec3(0.0, 0.02, 0.0)));
-    seaSpec = glitter(rd, uSunDir, uSunGround, slope, sigma2) * lit +
-      glitter(rd, uMoonDir, uMoonGround, slope, sigma2) * lit;
-    vec3 down = uAmbient * PI + (uSunGround * max(uSunDir.y, 0.0) + uMoonGround * max(uMoonDir.y, 0.0)) * lit;
+    seaSpec = glitter(rd, uSunDir, uSunGround, slope, sigma2) * gapSun +
+      glitter(rd, uMoonDir, uMoonGround, slope, sigma2) * gapMoon;
+    vec3 down = uAmbient * PI + uSunGround * max(uSunDir.y, 0.0) * gapSun +
+      uMoonGround * max(uMoonDir.y, 0.0) * gapMoon;
     seaBody = down * vec3(0.002, 0.007, 0.011);
     fog = 1.0 - exp(-min(dist, 11000.0) * 0.001 * (0.02 + uMie.g));
   }
@@ -548,12 +573,17 @@ void main() {
   atmosphere(dir, tDeck, front, back, trFront, tr);
 
   // Shafts of shadow from the clouds, strongest in the glow around the sun.
+#if RAYS > 0
   if (uCloud > 0.004 && uSunE.g > 0.0 && uSunDir.y > -0.05) {
-    float near = pow(max(dot(dir, uSunDir), 0.0), 5.0);
-    float cut = mix(1.0, 0.35 + 0.65 * shafts(dir, jitter), near * 0.85 * smoothstep(-0.05, 0.04, uSunDir.y));
-    front *= cut;
-    back *= cut;
+    float near = pow(max(dot(dir, uSunDir), 0.0), 5.0) * 0.85 * smoothstep(-0.05, 0.04, uSunDir.y);
+    // Away from the sun the shafts are too faint to be worth the walk.
+    if (near > 0.01) {
+      float cut = mix(1.0, 0.35 + 0.65 * shafts(dir, jitter), near);
+      front *= cut;
+      back *= cut;
+    }
   }
+#endif
 
   // Beyond the air: stars, the sun, and the moon in front of both.
   vec3 space = vec3(0.0);
@@ -575,16 +605,13 @@ void main() {
 
   // The lens. Glare belongs to the light source, not to the scene, so it is
   // laid over sea and sky alike and only clouds in front of the sun dim it.
-  float sunUp = smoothstep(-SUN_R * 1.2, SUN_R * 0.8, uSunDir.y);
-  vec3 sunSeen = uSunGround * sunUp * cloudGap(normalize(uSunDir + vec3(0.0, 0.03, 0.0)));
+  vec3 sunSeen = uSunGround * sunUp * gapSun;
   if (sunSeen.r > 1e-5) {
     col += glare(rd, uSunDir, sunSeen, SUN_R, q - uSunScreen.xy, 1.0, 22.0);
     if (uSunScreen.z > 0.001) col += ghosts(q, vec2(0.5 * aspect, 0.5)) * sunSeen * uSunScreen.z * 0.22;
   }
-  float moonUp = smoothstep(-MOON_R, MOON_R, uMoonDir.y) * uNight;
   if (moonUp > 0.001) {
-    vec3 moonSeen = vec3(0.8, 0.86, 1.0) * moonUp * 0.045 / uExposure *
-      cloudGap(normalize(uMoonDir + vec3(0.0, 0.03, 0.0)));
+    vec3 moonSeen = vec3(0.8, 0.86, 1.0) * moonUp * 0.045 / uExposure * gapMoon;
     col += glare(rd, uMoonDir, moonSeen, MOON_R, vec2(1.0, 0.0), 0.0, 1.5);
   }
 

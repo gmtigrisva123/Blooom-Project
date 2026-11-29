@@ -37,10 +37,14 @@ const UNIFORMS = [
   'uWaterTex'
 ];
 
-/** Scattering steps and shaft samples per pixel, by quality tier. */
+/**
+ * Scattering steps and shaft samples per pixel, by quality tier. `soft` is
+ * for machines with no GPU at all, where every pixel is paid for on the CPU.
+ */
 const TIERS = {
-  full: { steps: 10, rays: 12 },
-  lite: { steps: 7, rays: 6 }
+  full: { steps: 8, rays: 10 },
+  lite: { steps: 6, rays: 5 },
+  soft: { steps: 5, rays: 0 }
 };
 
 const NOISE_SIZE = 512;
@@ -137,7 +141,9 @@ export function startSky(canvas, opts = {}) {
   const forced = hq !== null;
   if (forced) pinQuality(hq === '' ? 2 : Number(hq));
   else if (software) capQuality(0);
-  const every = software && !forced ? 3 : 1;
+  const every = software && !forced ? 4 : 1;
+  const softScale = software && !forced ? 0.72 : 1;
+  const tier = () => (software && !forced ? 'soft' : quality.level <= 1 ? 'lite' : 'full');
   let frameNo = 0;
 
   let vao;
@@ -154,7 +160,7 @@ export function startSky(canvas, opts = {}) {
     programs = {};
     vao = gl.createVertexArray();
     textures = bakeNoise(gl, vao);
-    program(quality.level <= 1 ? 'lite' : 'full');
+    program(tier());
   };
   try {
     init();
@@ -179,7 +185,7 @@ export function startSky(canvas, opts = {}) {
   let width = 0;
   let height = 0;
   const resize = () => {
-    const s = quality.scale;
+    const s = quality.scale * softScale;
     const w = Math.max(2, Math.round(canvas.clientWidth * s));
     const h = Math.max(2, Math.round(canvas.clientHeight * s));
     if (w !== width || h !== height) {
@@ -240,7 +246,7 @@ export function startSky(canvas, opts = {}) {
     const t = motion.reduced ? frozenTime : (frozenTime = clock.time);
     const orbHide = 1 - clamp(c.orb * 1.4);
 
-    const { prog, u } = program(quality.level <= 1 ? 'lite' : 'full');
+    const { prog, u } = program(tier());
     gl.viewport(0, 0, width, height);
     gl.useProgram(prog);
     gl.bindVertexArray(vao);

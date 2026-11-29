@@ -29,7 +29,7 @@ export const SUN_E = [20, 19.4, 18.6];
 /** A full moon, lifted far above its true 1/400 000 so a night reads as a long exposure. */
 export const MOON_E = [0.0069, 0.0072, 0.008];
 
-const STEPS = 10;
+const STEPS = 8;
 // Twice-scattered light is bluer than the first bounce: it has met the
 // Rayleigh spectrum twice.
 const MULTI = [0.012, 0.022, 0.045];
@@ -74,7 +74,10 @@ function slant(r, mu, H) {
   return H * (2 * rho0 * chapman(x * s, 0) - rho * chapman(x, -mu));
 }
 
-/** Fraction of a light above the atmosphere that reaches radius r. */
+/**
+ * Fraction of a light above the atmosphere that reaches radius r. Pass no
+ * aerosols (`mie` null) for points well above the haze layer.
+ */
 export function lightAt(r, mu, mie, out) {
   const rp = r * Math.sqrt(Math.max(1 - mu * mu, 0));
   const q = rp / RO;
@@ -83,10 +86,10 @@ export function lightAt(r, mu, mie, out) {
   const ozone =
     (15 / Math.sqrt(Math.max(1 - q * q, 0.0012))) * crossings * (1 - smooth(RO, RO + 12, rp));
   const tR = slant(r, mu, HR);
-  const tM = slant(r, mu, HM);
-  out[0] = Math.exp(-(BR[0] * tR + mie.ext[0] * tM + BO[0] * ozone));
-  out[1] = Math.exp(-(BR[1] * tR + mie.ext[1] * tM + BO[1] * ozone));
-  out[2] = Math.exp(-(BR[2] * tR + mie.ext[2] * tM + BO[2] * ozone));
+  const tM = mie ? slant(r, mu, HM) : 0;
+  out[0] = Math.exp(-(BR[0] * tR + (mie ? mie.ext[0] : 0) * tM + BO[0] * ozone));
+  out[1] = Math.exp(-(BR[1] * tR + (mie ? mie.ext[1] : 0) * tM + BO[1] * ozone));
+  out[2] = Math.exp(-(BR[2] * tR + (mie ? mie.ext[2] : 0) * tM + BO[2] * ozone));
   return out;
 }
 
@@ -129,7 +132,8 @@ export function skyRadiance(dir, lights, mie, out) {
       const pm = phaseMie(cos);
       const mu = (CAM_R * d[1] + t * cos) / r;
       lightAt(r, mu, mie, l);
-      lightAt(r + (light.lift ?? MULTI_LIFT), mu, mie, lm);
+      const lift = light.lift ?? MULTI_LIFT;
+      lightAt(r + lift, mu, lift ? null : mie, lm);
       for (let k = 0; k < 3; k++) {
         const ext = BR[k] * dR + mie.ext[k] * dM + BO[k] * dO;
         const multi = lm[k] * MULTI[k];
@@ -159,7 +163,8 @@ export function airlight(dir, lights, mie, out) {
     const pr = 0.0596831 * (1 + cos * cos);
     const pm = phaseMie(cos);
     lightAt(CAM_R, d[1], mie, l);
-    lightAt(CAM_R + (light.lift ?? MULTI_LIFT), d[1], mie, lm);
+    const lift = light.lift ?? MULTI_LIFT;
+    lightAt(CAM_R + lift, d[1], lift ? null : mie, lm);
     for (let k = 0; k < 3; k++) {
       const multi = lm[k] * MULTI[k];
       out[k] +=
