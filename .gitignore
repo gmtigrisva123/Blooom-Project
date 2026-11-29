@@ -64,3 +64,7 @@ graphify-out/.graphify_*
 !graphify-out/.graphify_labels.json
 graphify-out/.graphify_labels.json.sig
 graphify-out/20*/
+
+# Server build output and the embedded development database
+dist-server/
+.data/

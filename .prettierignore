@@ -7,3 +7,5 @@ public/*.svg
 .lighthouseci/
 .claude/
 graphify-out/
+dist-server/
+.data/
