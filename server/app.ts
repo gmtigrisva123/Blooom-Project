@@ -16,6 +16,7 @@ import { authRoutes } from './routes/auth.js';
 import { recordRoutes } from './routes/records.js';
 import { workspaceRoutes } from './routes/workspaces.js';
 import { AiGateway } from './services/aiGateway.js';
+import { createMailer } from './services/mail.js';
 
 export function createApp(deps: Deps) {
   const api = new Hono<AppEnv>();
@@ -113,12 +114,14 @@ export async function bootstrap(
     poolMax: env.databasePoolMax,
     pgliteDir: env.pgliteDir
   });
+  const outbound: typeof fetch = (input, init) => fetch(input, init);
   const deps: Deps = {
     env,
     db: database.db,
     gateway: createGateway(env),
     now: () => new Date(),
-    fetch: (input, init) => fetch(input, init)
+    fetch: outbound,
+    mail: createMailer(env, outbound)
   };
   return { app: createApp(deps), deps, database };
 }

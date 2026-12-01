@@ -1,11 +1,13 @@
 /**
- * /api/auth — sign up, sign in, sign out, the current session, and OAuth.
+ * /api/auth — sign up, sign in, sign out, the current session, a forgotten
+ * password, and OAuth.
  */
 import { Hono } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { LIMITS } from '../../shared/kinds.js';
+import type { ResetLinkDTO } from '../../shared/types.js';
 import {
   createAccount,
   nameFromEmail,
@@ -13,6 +15,12 @@ import {
   sessionPayload
 } from '../auth/accounts.js';
 import { authorizeUrl, exchangeCode, isProvider, safeNext } from '../auth/oauth.js';
+import {
+  completePasswordReset,
+  createPasswordReset,
+  findPasswordReset,
+  RESET_TTL_MINUTES
+} from '../auth/passwordResets.js';
 import {
   hashPassword,
   needsRehash,
@@ -34,6 +42,8 @@ import {
 import { AppError } from '../lib/errors.js';
 import { newToken } from '../lib/ids.js';
 import { clearRateLimit, hitRateLimit } from '../lib/rateLimit.js';
+import { passwordResetEmail } from '../services/emails.js';
+import { mailDisabled } from '../services/mail.js';
 
 const email = z
   .string({ error: 'Bạn nhập email nhé.' })
@@ -65,20 +75,38 @@ const loginSchema = z.object({
     .max(200)
 });
 
+const forgotSchema = z.object({ email });
+
+// A missing or mangled token is answered exactly like an expired one.
+const resetToken = z.string().max(512).catch('');
+const checkSchema = z.object({ token: resetToken });
+const resetSchema = z.object({ token: resetToken, password });
+
+/**
+ * However a forgot-password request turns out (no such account, a link sent,
+ * the mail provider failing), the answer takes at least this long, so its
+ * timing does not tell whether an account exists.
+ */
+const FORGOT_MIN_MS = 700;
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
 const OAUTH_COOKIE = 'blooom_oauth';
 
 export function authRoutes(deps: Deps) {
   const app = new Hono<AppEnv>();
   const { db, env } = deps;
 
-  const tooMany = (resetAt: Date) =>
+  const tooMany = (
+    resetAt: Date,
+    message = 'Bạn thử hơi nhiều lần rồi. Chờ vài phút rồi thử lại nhé.'
+  ) => new AppError(429, 'too_many_attempts', message, { retryAt: resetAt });
+
+  const linkGone = () =>
     new AppError(
-      429,
-      'too_many_attempts',
-      'Bạn thử hơi nhiều lần rồi. Chờ vài phút rồi thử lại nhé.',
-      {
-        retryAt: resetAt
-      }
+      400,
+      'reset_link_invalid',
+      'Liên kết này đã hết hạn hoặc đã được dùng. Bạn xin một liên kết mới nhé.'
     );
 
   const startSession = async (c: Ctx, user: UserRow) => {
@@ -177,6 +205,81 @@ export function authRoutes(deps: Deps) {
     if (session) await deleteSession(db, session.sessionId);
     clearSessionCookie(c, env);
     return c.body(null, 204);
+  });
+
+  // ---------- Forgotten password ----------
+
+  // Always the same answer, so the form cannot be used to find out who has
+  // an account. Accounts that only ever used OAuth get a link too: it is how
+  // they add a password.
+  app.post('/password/forgot', async (c) => {
+    const body = await readBody(c, forgotSchema);
+    // Decided before any lookup, so it reads the same for every address.
+    if (!deps.mail.enabled) throw mailDisabled();
+    const address = normalizeEmail(body.email);
+    const now = deps.now();
+    const byIp = await hitRateLimit(db, `forgot:ip:${clientIp(c, env)}`, 20, 3600, now);
+    const byEmail = await hitRateLimit(db, `forgot:email:${address}`, 5, 3600, now);
+    if (!byIp.allowed) throw tooMany(byIp.resetAt);
+    if (!byEmail.allowed) {
+      throw tooMany(
+        byEmail.resetAt,
+        'Blooom vừa gửi mấy liên kết tới email này rồi. Bạn xem lại hộp thư (cả mục Spam), hoặc chờ một lúc rồi xin lại nhé.'
+      );
+    }
+
+    const sendLink = async () => {
+      const [user] = await db.select().from(users).where(eq(users.email, address)).limit(1);
+      if (!user) return;
+      const token = await createPasswordReset(db, user.id, now);
+      const link = `${env.appUrl}${env.basePath}dat-lai-mat-khau?token=${token}`;
+      try {
+        await deps.mail.send(
+          passwordResetEmail({
+            to: user.email,
+            name: user.name,
+            link,
+            minutes: RESET_TTL_MINUTES,
+            hasPassword: Boolean(user.passwordHash)
+          })
+        );
+      } catch (error) {
+        // Not passed on: an error only real accounts could trigger would give them away.
+        console.error('[mail] password reset link not sent:', error);
+      }
+    };
+    await Promise.all([sendLink(), (deps.sleep ?? wait)(FORGOT_MIN_MS)]);
+    return c.json({ ok: true });
+  });
+
+  // Opening a link: is it still good, and for which account? Lets the page
+  // say "expired" before anyone types a new password.
+  app.post('/password/check', async (c) => {
+    const body = await readBody(c, checkSchema);
+    const now = deps.now();
+    const limit = await hitRateLimit(db, `reset:ip:${clientIp(c, env)}`, 60, 3600, now);
+    if (!limit.allowed) throw tooMany(limit.resetAt);
+    const user = await findPasswordReset(db, body.token, now);
+    if (!user) throw linkGone();
+    return c.json<ResetLinkDTO>({ email: user.email });
+  });
+
+  // Spending a link: new password, every old session ended, and signed in
+  // here with a fresh one, exactly as after a sign-in.
+  app.post('/password/reset', async (c) => {
+    const body = await readBody(c, resetSchema);
+    const now = deps.now();
+    const limit = await hitRateLimit(db, `reset:ip:${clientIp(c, env)}`, 60, 3600, now);
+    if (!limit.allowed) throw tooMany(limit.resetAt);
+    // Checked first so that a dead link costs no password hashing.
+    if (!(await findPasswordReset(db, body.token, now))) throw linkGone();
+    const passwordHash = await hashPassword(body.password, deps.passwordParams);
+    const user = await completePasswordReset(db, body.token, passwordHash, now);
+    if (!user) throw linkGone();
+    // A lockout earned with the forgotten password should not outlive it.
+    await clearRateLimit(db, `login:email:${user.email}`);
+    await startSession(c, user);
+    return c.json(await sessionPayload(db, env, user, deps.now()));
   });
 
   // ---------- OAuth ----------

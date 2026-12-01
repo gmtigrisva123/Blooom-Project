@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { useRoute, navigate } from './router.js';
 import { RoomShell } from './RoomShell.jsx';
+import { PageShell } from './PageShell.jsx';
+import { byId } from './instruments.js';
+import { applyMeta } from './meta.js';
 import { prefetchRoom } from './rooms.js';
 import { suggestionFor } from './instruments.js';
 import { Landing } from '../landing/Landing.jsx';
@@ -13,11 +16,10 @@ import { addTick } from '../engine/ticker.js';
 import { sky } from '../gl/stage.js';
 import { hourOf } from '../logic/format.js';
 
-const HOME_TITLE = 'Blooom — Cho một ngày dễ thở hơn';
-
 export function App() {
   const route = useRoute();
-  const target = route.name === 'room' ? route.id : null;
+  // An instrument room or a document page: both open over the journey.
+  const target = route.name === 'home' ? null : route.id;
   const [room, setRoom] = useState(target);
   const [closing, setClosing] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -44,7 +46,7 @@ export function App() {
     pauseScenes(open);
     document.documentElement.classList.toggle('room-open', open);
     if (!open) {
-      document.title = HOME_TITLE;
+      applyMeta('');
       sky.rates.hour = 1.3;
       const t = setTimeout(() => sky.resetRates(), 2200);
       return () => clearTimeout(t);
@@ -95,17 +97,27 @@ export function App() {
       <DayRail hidden={open || menuOpen} />
       <Landing inert={open || menuOpen} />
       <Menu open={menuOpen} onClose={closeMenu} />
-      {room && (
-        <RoomShell
-          key="room"
-          id={room}
-          params={route.params}
-          closing={closing}
-          initial={room === firstRoom.current}
-          onClose={close}
-          onClosed={closed}
-        />
-      )}
+      {room &&
+        (byId(room) ? (
+          <RoomShell
+            key="room"
+            id={room}
+            params={route.params}
+            closing={closing}
+            initial={room === firstRoom.current}
+            onClose={close}
+            onClosed={closed}
+          />
+        ) : (
+          <PageShell
+            key="page"
+            id={room}
+            closing={closing}
+            initial={room === firstRoom.current}
+            onClose={close}
+            onClosed={closed}
+          />
+        ))}
       <Toaster />
     </>
   );

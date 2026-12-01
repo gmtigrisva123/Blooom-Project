@@ -467,6 +467,12 @@
   color: var(--ink);
 }
 
+.menu__pages {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
 @media (max-width: 640px) {
   .bar {
     gap: 0.5rem;

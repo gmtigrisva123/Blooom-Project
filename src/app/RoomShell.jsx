@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { byId, INSTRUMENTS } from './instruments.js';
 import { LOADERS, ROOM_SKY } from './rooms.js';
-import { origin, navigate, href } from './router.js';
+import { navigate, href } from './router.js';
+import { useReveal, useDialog } from './overlay.js';
+import { applyMeta } from './meta.js';
 import { sky } from '../gl/stage.js';
 import { toneAt } from '../gl/look.js';
 import { hourOf } from '../logic/format.js';
-import { motion } from '../engine/motion.js';
 import { Icon } from '../ui/Icon.jsx';
 
 /**
@@ -50,70 +51,13 @@ export function RoomShell({ id, params, closing, initial, onClosed, onClose }) {
       ...ROOM_SKY[id]
     });
     if (initial) sky.snap();
-    document.title = `${inst.title} — Blooom`;
+    applyMeta(id);
     const t = setTimeout(() => sky.resetRates(), 2400);
     return () => clearTimeout(t);
   }, [id, inst, roomHour, initial]);
 
-  // Reveal / conceal.
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const x = `${(origin.x * 100).toFixed(1)}%`;
-    const y = `${(origin.y * 100).toFixed(1)}%`;
-    const veil = el.querySelector('.room__veil');
-    const duration = motion.reduced ? 1 : closing ? 700 : 1000;
-    const frames = [
-      { clipPath: `circle(0% at ${x} ${y})` },
-      { clipPath: `circle(150% at ${x} ${y})` }
-    ];
-    const anim = el.animate(closing ? frames.slice().reverse() : frames, {
-      duration,
-      easing: closing ? 'cubic-bezier(0.65, 0, 0.35, 1)' : 'cubic-bezier(0.16, 1, 0.3, 1)',
-      fill: 'both'
-    });
-    veil?.animate([{ opacity: closing ? 1 : 0 }, { opacity: closing ? 0 : 1 }], {
-      duration,
-      fill: 'both'
-    });
-    if (closing) anim.finished.then(onClosed, onClosed);
-    return () => anim.cancel();
-  }, [closing, onClosed]);
-
-  // Dialog behaviour: focus in, Escape out, Tab stays inside.
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || closing) return undefined;
-    const back = origin.el;
-    el.querySelector('.room__title')?.focus({ preventScroll: true });
-    const onKey = (e) => {
-      if (e.key === 'Escape' && !e.defaultPrevented) {
-        e.preventDefault();
-        onClose();
-      }
-      if (e.key !== 'Tab') return;
-      const focusables = [
-        ...el.querySelectorAll(
-          'a[href], button:not([disabled]), input, select, textarea, [tabindex="0"]'
-        )
-      ].filter((n) => n.offsetParent !== null);
-      if (!focusables.length) return;
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    addEventListener('keydown', onKey);
-    return () => {
-      removeEventListener('keydown', onKey);
-      if (back?.isConnected) back.focus({ preventScroll: true });
-    };
-  }, [id, closing, onClose]);
+  useReveal(ref, closing, onClosed);
+  useDialog(ref, { key: id, closing, onClose });
 
   const index = INSTRUMENTS.indexOf(inst);
   const next = INSTRUMENTS[(index + 1) % INSTRUMENTS.length];

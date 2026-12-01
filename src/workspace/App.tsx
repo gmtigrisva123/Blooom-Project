@@ -4,6 +4,7 @@
  */
 import { useEffect } from 'preact/hooks';
 import { AuthPage } from './auth/AuthPage';
+import { ForgotPage, ResetPage } from './auth/Recovery';
 import { link, navigate, nextAfterAuth, paths, route } from './lib/router';
 import { AccountDrawer } from './shell/Account';
 import { Palette } from './shell/Palette';
@@ -28,18 +29,21 @@ export function App() {
   const current = route.value;
   const state = session.value;
   const signedIn = Boolean(state?.user);
-  const onAuthPage = current.name === 'login' || current.name === 'signup';
+  const onAuthPage =
+    current.name === 'login' || current.name === 'signup' || current.name === 'forgot';
+  // A reset link opens for anyone, signed in or not: it may be for another account.
+  const onPublicPage = onAuthPage || current.name === 'reset';
 
   // The guard: private screens need a session, sign-in pages must not have one.
   useEffect(() => {
     if (!state) return;
-    if (!signedIn && !onAuthPage) {
+    if (!signedIn && !onPublicPage) {
       const back = location.pathname + location.search;
       navigate(`${paths.login}?next=${encodeURIComponent(back)}`, { replace: true });
     } else if (signedIn && onAuthPage) {
       navigate(nextAfterAuth(), { replace: true });
     }
-  }, [state, signedIn, onAuthPage]);
+  }, [state, signedIn, onAuthPage, onPublicPage]);
 
   const wsId = workspaceId.value;
   useEffect(() => {
@@ -50,7 +54,7 @@ export function App() {
   const recordTitle =
     current.name === 'record' ? details.value[current.id]?.record.title : undefined;
   useEffect(() => {
-    if (!signedIn || onAuthPage) return;
+    if (!signedIn || onPublicPage) return;
     const place =
       current.name === 'home'
         ? (workspace.value?.name ?? 'Hôm nay')
@@ -62,7 +66,7 @@ export function App() {
               ? recordTitle || 'Ghi chép'
               : 'Không tìm thấy';
     document.title = `${place} — Blooom`;
-  }, [current, signedIn, onAuthPage, recordTitle]);
+  }, [current, signedIn, onPublicPage, recordTitle]);
 
   // Warn only when something truly has not reached the server yet.
   useEffect(() => {
@@ -91,11 +95,23 @@ export function App() {
   }
   if (!state) return null; // the boot splash is still showing
 
+  if (current.name === 'reset') {
+    return (
+      <>
+        <ResetPage />
+        <Toaster />
+      </>
+    );
+  }
   if (onAuthPage) {
     if (signedIn) return null;
     return (
       <>
-        <AuthPage mode={current.name === 'signup' ? 'signup' : 'login'} />
+        {current.name === 'forgot' ? (
+          <ForgotPage />
+        ) : (
+          <AuthPage mode={current.name === 'signup' ? 'signup' : 'login'} />
+        )}
         <Toaster />
       </>
     );

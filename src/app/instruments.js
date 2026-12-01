@@ -7,11 +7,14 @@
  * sky hours the chapter scrolls through, the ends being where it hands over
  * to its neighbours. `window` is the span of the real day in which the hero
  * suggests it; `sky` is the hour the sky shows while its room is open
- * ('live' = now). `ask` is the one question the instrument answers.
+ * ('live' = now). `ask` is the one question the instrument answers; `description` is what a
+ * shared link to its room says (see src/app/meta.js).
  */
 export const INSTRUMENTS = [
   {
     id: 'troi',
+    description:
+      'Dự báo bụi mịn PM2.5, nhiệt độ cảm nhận, UV và mưa theo giờ cho nơi bạn ở, rồi chỉ ra khung giờ tốt nhất để chạy bộ, mở cửa sổ, phơi đồ hay cho bé ra ngoài. Miễn phí, không cần tài khoản.',
     range: [6.3, 9.5],
     title: 'Trời hôm nay',
     ask: 'Giờ nào không khí sạch?',
@@ -27,6 +30,8 @@ export const INSTRUMENTS = [
   },
   {
     id: 'gia-that',
+    description:
+      'Quy mọi mức giá ra giờ làm thật của bạn, tính cả giờ đi lại và chi phí đi làm. Thêm luật chờ 24 giờ có lịch nhắc, soát gói đăng ký và giá trị 10 năm của một thói quen nhỏ.',
     range: [9.5, 13.9],
     title: 'Giá thật',
     ask: 'Món này tốn mấy giờ làm?',
@@ -42,6 +47,8 @@ export const INSTRUMENTS = [
   },
   {
     id: 'tho',
+    description:
+      'Bốn bài thở có hướng dẫn — thở dài sinh lý, thở hộp, 4-7-8, thở cộng hưởng — theo một quả cầu ánh sáng, có âm thanh và rung. Một đến năm phút trước cuộc họp, buổi thi hay khi lòng rối.',
     range: [13.9, 16.6],
     title: 'Thở',
     ask: 'Một phút để bình tĩnh lại',
@@ -57,6 +64,8 @@ export const INSTRUMENTS = [
   },
   {
     id: 'con-bao-nhieu',
+    description:
+      'Ước tính số ngày còn được ở bên bố mẹ và người thương theo nhịp về thăm hiện tại, thử “về thêm một chuyến” và tạo lịch gọi điện hằng tuần.',
     range: [16.6, 20.2],
     title: 'Còn bao nhiêu lần',
     ask: 'Còn mấy lần gặp bố mẹ?',
@@ -72,6 +81,8 @@ export const INSTRUMENTS = [
   },
   {
     id: 'go-roi',
+    description:
+      'Viết hết những gì đang quẩn trong đầu rồi gỡ từng điều: biến thành việc nhỏ cho ngày mai, hẹn một “giờ lo” ban ngày, hoặc buông xuống — để đầu óc được nghỉ trước khi ngủ.',
     range: [20.2, 23.1],
     title: 'Gỡ rối',
     ask: 'Trút suy nghĩ trước khi ngủ',
@@ -87,6 +98,8 @@ export const INSTRUMENTS = [
   },
   {
     id: 'dem-nay',
+    description:
+      'Đường caffeine trong người suốt ngày, ly cà phê cuối nên uống trước mấy giờ, và giờ ngủ, giờ dậy khớp chu kỳ 90 phút. Có lịch nhắc đi ngủ.',
     range: [23.1, 23.9],
     title: 'Đêm nay',
     ask: 'Ngủ lúc nào để dậy khoẻ?',

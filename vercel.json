@@ -10,13 +10,14 @@
       "VITE_ON_VERCEL": "1"
     }
   },
+  "trailingSlash": false,
   "rewrites": [
     {
       "source": "/api/(.*)",
       "destination": "/api"
     },
     {
-      "source": "/(app|dang-nhap|dang-ky)",
+      "source": "/(app|dang-nhap|dang-ky|quen-mat-khau|dat-lai-mat-khau)",
       "destination": "/app.html"
     },
     {
@@ -24,8 +25,44 @@
       "destination": "/app.html"
     },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/troi",
+      "destination": "/troi.html"
+    },
+    {
+      "source": "/gia-that",
+      "destination": "/gia-that.html"
+    },
+    {
+      "source": "/tho",
+      "destination": "/tho.html"
+    },
+    {
+      "source": "/con-bao-nhieu",
+      "destination": "/con-bao-nhieu.html"
+    },
+    {
+      "source": "/go-roi",
+      "destination": "/go-roi.html"
+    },
+    {
+      "source": "/dem-nay",
+      "destination": "/dem-nay.html"
+    },
+    {
+      "source": "/gioi-thieu",
+      "destination": "/gioi-thieu.html"
+    },
+    {
+      "source": "/bao-chi",
+      "destination": "/bao-chi.html"
+    },
+    {
+      "source": "/quyen-rieng-tu",
+      "destination": "/quyen-rieng-tu.html"
+    },
+    {
+      "source": "/dieu-khoan",
+      "destination": "/dieu-khoan.html"
     }
   ],
   "headers": [
@@ -39,8 +76,30 @@
       ]
     },
     {
-      "source": "/(app|dang-nhap|dang-ky)(.*)",
+      "source": "/og/(.*)",
       "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    },
+    {
+      "source": "/press/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'"
+        },
         {
           "key": "X-Frame-Options",
           "value": "DENY"
@@ -49,6 +108,27 @@
           "key": "X-Content-Type-Options",
           "value": "nosniff"
         },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "geolocation=(self), camera=(), microphone=(), payment=(), usb=(), browsing-topics=()"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains"
+        }
+      ]
+    },
+    {
+      "source": "/(app|dang-nhap|dang-ky|quen-mat-khau|dat-lai-mat-khau)(.*)",
+      "headers": [
         {
           "key": "Referrer-Policy",
           "value": "same-origin"

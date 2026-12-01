@@ -1,7 +1,7 @@
 {
   "name": "blooom",
   "private": true,
-  "version": "6.0.0",
+  "version": "6.1.0",
   "type": "module",
   "description": "Blooom: sáu công cụ nhỏ cho một ngày dễ thở hơn, và một không gian riêng để viết ra điều đang nghĩ rồi nhờ AI làm sáng tỏ thành việc làm được.",
   "keywords": [
@@ -42,12 +42,13 @@
     "dev:api": "tsx watch --clear-screen=false server/index.ts",
     "dev:ai-stub": "tsx scripts/fake-freellmapi.ts",
     "supabase:sql": "tsx scripts/supabase-sql.ts",
+    "press:assets": "node scripts/press-assets.mjs",
     "build": "vite build",
     "build:server": "tsc -p tsconfig.server.json",
     "start": "node dist-server/server/index.js",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test \"src/**/*.test.js\" \"shared/**/*.test.ts\" \"server/**/*.test.ts\"",
+    "test": "node --import tsx --test \"src/**/*.test.js\" \"shared/**/*.test.ts\" \"server/**/*.test.ts\" \"scripts/**/*.test.ts\"",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

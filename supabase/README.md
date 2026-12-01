@@ -18,6 +18,7 @@ supabase/
 | ------------------- | ------------------------------------------------------- |
 | `users`             | Tài khoản: email, tên, mật khẩu đã băm (scrypt)         |
 | `sessions`          | Phiên đăng nhập (cookie chỉ chứa mã phiên)              |
+| `password_resets`   | Liên kết đặt lại mật khẩu (chỉ lưu SHA-256 của mã)      |
 | `oauth_accounts`    | Liên kết đăng nhập Google / GitHub                      |
 | `workspaces`        | Không gian của từng người                               |
 | `records`           | Ghi chép: kế hoạch, quyết định, điều đang lo, thói quen |

@@ -3,8 +3,13 @@
  * the workspace: the first workspace already exists by the time the page
  * changes. Beside the form, the idea of the product in one moving picture —
  * the same thought written four ways, the sun a little higher each time.
+ *
+ * The frame, the banner and the password box are shared with the
+ * forgotten-password screens (./Recovery.tsx), so all of them look alike.
  */
+import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { signal } from '@preact/signals';
 import { bandOf } from '@shared/score';
 import { ApiFailure, api, BASE } from '../lib/api';
 import { prefersReducedMotion } from '../lib/hooks';
@@ -26,12 +31,19 @@ const OAUTH_ERRORS: Record<string, string> = {
 
 const PROVIDERS = { google: 'Google', github: 'GitHub' } as const;
 
+/**
+ * The address typed on one sign-in screen is still there on the next (from
+ * sign-in to "forgot password" and back). It lives only in memory, never in
+ * the URL, and is cleared once someone is signed in.
+ */
+export const typedEmail = signal('');
+
 export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
   const signup = mode === 'signup';
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const email = typedEmail.value;
+  const setEmail = (value: string) => (typedEmail.value = value);
   const [password, setPassword] = useState('');
-  const [reveal, setReveal] = useState(false);
   const [busy, setBusy] = useState(false);
   const [fields, setFields] = useState<Record<string, string>>({});
   const oauthError = search.value.get('loi');
@@ -63,6 +75,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
       const result = signup
         ? await api.signup({ name, email, password })
         : await api.login({ email, password });
+      typedEmail.value = '';
       acceptSession(result);
       navigate(next, { replace: true });
     } catch (failure) {
@@ -81,114 +94,125 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
     (nextQuery ? `?next=${encodeURIComponent(nextQuery)}` : '');
 
   return (
+    <AuthLayout>
+      <h1 class="auth__title">{signup ? 'Tạo không gian của bạn' : 'Mừng bạn quay lại'}</h1>
+      <p class="auth__lead">
+        {signup
+          ? 'Một nơi riêng để viết ra điều đang nghĩ. Blooom đọc và giúp bạn thấy nó rõ hơn.'
+          : 'Đăng nhập để mở lại các ghi chép và việc đang làm dở.'}
+      </p>
+
+      {banner && <AuthBanner>{banner}</AuthBanner>}
+
+      {providers.length > 0 && (
+        <>
+          <div class="auth__oauth">
+            {providers.map((provider) => (
+              <a
+                class="btn btn--lg btn--block"
+                key={provider}
+                href={api.oauthUrl(provider, `${BASE}${nextAfterAuth()}`)}
+              >
+                Tiếp tục với {PROVIDERS[provider]}
+              </a>
+            ))}
+          </div>
+          <p class="auth__or">
+            <span>hoặc dùng email</span>
+          </p>
+        </>
+      )}
+
+      <form class="auth__fields" onSubmit={submit} noValidate>
+        {signup && (
+          <Field label="Bạn muốn được gọi là gì?" error={fields.name}>
+            <input
+              class="input input--lg"
+              name="name"
+              value={name}
+              autocomplete="name"
+              placeholder="Ví dụ: Minh Anh"
+              aria-invalid={Boolean(fields.name)}
+              required
+              onInput={edit('name', setName)}
+            />
+          </Field>
+        )}
+        <Field label="Email" error={fields.email}>
+          <input
+            class="input input--lg"
+            type="email"
+            name="email"
+            value={email}
+            autocomplete="email"
+            inputMode="email"
+            placeholder="ten@example.com"
+            aria-invalid={Boolean(fields.email)}
+            required
+            onInput={edit('email', setEmail)}
+          />
+        </Field>
+        <div class="auth__secret">
+          <Field
+            label="Mật khẩu"
+            error={fields.password}
+            {...(signup ? { hint: 'Ít nhất 8 ký tự.' } : {})}
+          >
+            <PasswordInput
+              value={password}
+              autocomplete={signup ? 'new-password' : 'current-password'}
+              invalid={Boolean(fields.password)}
+              onInput={edit('password', setPassword)}
+            />
+          </Field>
+          {/* After the input in tab order, but drawn beside its label. */}
+          {!signup && (
+            <a class="auth__forgot" {...link(paths.forgot)}>
+              Quên mật khẩu?
+            </a>
+          )}
+        </div>
+        <button type="submit" class="btn btn--primary btn--lg btn--block" disabled={busy}>
+          {busy ? <span class="spinner" /> : null}
+          {signup ? 'Tạo không gian của tôi' : 'Đăng nhập'}
+          {!busy && <Icon name="arrowRight" />}
+        </button>
+        {signup && (
+          <p class="auth__legal">
+            Khi tạo tài khoản, bạn đồng ý với{' '}
+            <a href={`${BASE}dieu-khoan`} target="_blank" rel="noopener noreferrer">
+              Điều khoản sử dụng<span class="sr-only"> (mở trong thẻ mới)</span>
+            </a>{' '}
+            và{' '}
+            <a href={`${BASE}quyen-rieng-tu`} target="_blank" rel="noopener noreferrer">
+              Chính sách quyền riêng tư<span class="sr-only"> (mở trong thẻ mới)</span>
+            </a>
+            .
+          </p>
+        )}
+      </form>
+
+      <p class="auth__switch">
+        {signup ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'}{' '}
+        <a {...link(other)}>{signup ? 'Đăng nhập' : 'Tạo trong một phút'}</a>
+      </p>
+    </AuthLayout>
+  );
+}
+
+/**
+ * The frame every sign-in screen shares: the wordmark, one centred column,
+ * the way back to the landing, and the exhibit beside it on wide screens.
+ */
+export function AuthLayout({ children }: { children: ComponentChildren }) {
+  return (
     <div class="auth">
       <main class="auth__form" id="main">
         <a class="auth__brand" href={BASE} aria-label="Blooom — về trang chính">
           <Logo />
         </a>
 
-        <div class="auth__box">
-          <h1 class="auth__title">{signup ? 'Tạo không gian của bạn' : 'Mừng bạn quay lại'}</h1>
-          <p class="auth__lead">
-            {signup
-              ? 'Một nơi riêng để viết ra điều đang nghĩ. Blooom đọc và giúp bạn thấy nó rõ hơn.'
-              : 'Đăng nhập để mở lại các ghi chép và việc đang làm dở.'}
-          </p>
-
-          {banner && (
-            <p class="auth__banner" role="alert">
-              <Icon name="alert" />
-              {banner}
-            </p>
-          )}
-
-          {providers.length > 0 && (
-            <>
-              <div class="auth__oauth">
-                {providers.map((provider) => (
-                  <a
-                    class="btn btn--lg btn--block"
-                    key={provider}
-                    href={api.oauthUrl(provider, `${BASE}${nextAfterAuth()}`)}
-                  >
-                    Tiếp tục với {PROVIDERS[provider]}
-                  </a>
-                ))}
-              </div>
-              <p class="auth__or">
-                <span>hoặc dùng email</span>
-              </p>
-            </>
-          )}
-
-          <form class="auth__fields" onSubmit={submit} noValidate>
-            {signup && (
-              <Field label="Bạn muốn được gọi là gì?" error={fields.name}>
-                <input
-                  class="input input--lg"
-                  name="name"
-                  value={name}
-                  autocomplete="name"
-                  placeholder="Ví dụ: Minh Anh"
-                  aria-invalid={Boolean(fields.name)}
-                  required
-                  onInput={edit('name', setName)}
-                />
-              </Field>
-            )}
-            <Field label="Email" error={fields.email}>
-              <input
-                class="input input--lg"
-                type="email"
-                name="email"
-                value={email}
-                autocomplete="email"
-                inputMode="email"
-                placeholder="ten@example.com"
-                aria-invalid={Boolean(fields.email)}
-                required
-                onInput={edit('email', setEmail)}
-              />
-            </Field>
-            <Field
-              label="Mật khẩu"
-              error={fields.password}
-              {...(signup ? { hint: 'Ít nhất 8 ký tự.' } : {})}
-            >
-              <span class="auth__password">
-                <input
-                  class="input input--lg"
-                  {...({ type: reveal ? 'text' : 'password' } as { type: 'text' })}
-                  name="password"
-                  value={password}
-                  autocomplete={signup ? 'new-password' : 'current-password'}
-                  aria-invalid={Boolean(fields.password)}
-                  required
-                  onInput={edit('password', setPassword)}
-                />
-                <button
-                  type="button"
-                  class="icon-btn auth__reveal"
-                  aria-label={reveal ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                  aria-pressed={reveal}
-                  onClick={() => setReveal((v) => !v)}
-                >
-                  <Icon name={reveal ? 'eyeOff' : 'eye'} />
-                </button>
-              </span>
-            </Field>
-            <button type="submit" class="btn btn--primary btn--lg btn--block" disabled={busy}>
-              {busy ? <span class="spinner" /> : null}
-              {signup ? 'Tạo không gian của tôi' : 'Đăng nhập'}
-              {!busy && <Icon name="arrowRight" />}
-            </button>
-          </form>
-
-          <p class="auth__switch">
-            {signup ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'}{' '}
-            <a {...link(other)}>{signup ? 'Đăng nhập' : 'Tạo trong một phút'}</a>
-          </p>
-        </div>
+        <div class="auth__box">{children}</div>
 
         <p class="auth__foot">
           Sáu công cụ của Blooom vẫn dùng được mà không cần tài khoản.{' '}
@@ -198,6 +222,57 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
 
       <Exhibit />
     </div>
+  );
+}
+
+/** A problem with the whole form rather than one field. */
+export function AuthBanner({ children }: { children: ComponentChildren }) {
+  return (
+    <p class="auth__banner" role="alert">
+      <Icon name="alert" />
+      {children}
+    </p>
+  );
+}
+
+/** A password box with a show/hide toggle. */
+export function PasswordInput({
+  value,
+  autocomplete,
+  invalid,
+  onInput,
+  inputRef
+}: {
+  value: string;
+  autocomplete: 'current-password' | 'new-password';
+  invalid: boolean;
+  onInput: (event: InputEvent) => void;
+  inputRef?: Ref<HTMLInputElement>;
+}) {
+  const [reveal, setReveal] = useState(false);
+  return (
+    <span class="auth__password">
+      <input
+        ref={inputRef}
+        class="input input--lg"
+        {...({ type: reveal ? 'text' : 'password' } as { type: 'text' })}
+        name="password"
+        value={value}
+        autocomplete={autocomplete}
+        aria-invalid={invalid}
+        required
+        onInput={onInput}
+      />
+      <button
+        type="button"
+        class="icon-btn auth__reveal"
+        aria-label={reveal ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+        aria-pressed={reveal}
+        onClick={() => setReveal((v) => !v)}
+      >
+        <Icon name={reveal ? 'eyeOff' : 'eye'} />
+      </button>
+    </span>
   );
 }
 

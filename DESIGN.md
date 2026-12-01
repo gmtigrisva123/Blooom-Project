@@ -154,7 +154,9 @@ Lưới 8px: `--sp-1` (8px) tới `--sp-16` (128px). Mỗi chặng thở 128px t
 - **Hero**: tiêu đề, một câu, hai lối đi; dưới cùng là dải sáu mốc giờ — tên sáu công cụ và câu hỏi mỗi cái trả lời. Đó là toàn bộ sản phẩm trong một cái nhìn.
 - **Chặng**: lưới 12 cột, chữ 5 cột, tấm kính 5 cột, hai cột giữa để trống cho mặt trời. Chữ và kính đổi bên ở mỗi chặng.
 - Dưới 1000px: một cột, chữ trước, kính sau; mặt trời và trăng dời về mép phải.
-- **Kết**: mục lục sáu công cụ dạng bảng, rồi colophon (quyền riêng tư, tải/xoá dữ liệu, ghi công).
+- **Kết**: mục lục sáu công cụ dạng bảng, rồi colophon (quyền riêng tư, tải/xoá dữ liệu, ghi công, hàng liên kết tới bốn trang đọc).
+- **Trang đọc** (`/gioi-thieu`, `/bao-chi`, `/quyen-rieng-tu`, `/dieu-khoan`, 404): cùng lớp, cùng vòng sáng loang và cùng hành vi hộp thoại với phòng công cụ ([`src/app/overlay.js`](src/app/overlay.js)), nhưng dựng để đọc. Mỗi trang có giờ trời riêng — Giới thiệu lúc rạng đông, Báo chí giữa buổi sáng sáng sủa, hai trang pháp lý lúc chập tối, 404 giữa đêm — và lớp màn tối/sáng dày hơn phòng để chữ dài luôn đạt độ tương phản AA. Văn bản pháp lý: mục lục dính bên trái (sáng mục đang đọc), mỗi mục một tấm kính, độ dài dòng ≤ 44rem; trên điện thoại mục lục gập lại sau một dòng. Thanh trên có hàng tab tới bốn trang; dưới 760px tab ẩn và chân trang thay chỗ.
+- **Ảnh chia sẻ** (1200×630): bầu trời đúng giờ của công cụ, màn tối bên trái, logo trên cùng, mốc giờ và tên công cụ, câu hỏi bằng Fraunces 92px, một dòng giải thích, địa chỉ ở dưới. Vẽ bằng [`scripts/og/`](scripts/og), không bao giờ vẽ tay.
 
 ## Viết chữ
 
