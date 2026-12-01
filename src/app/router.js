@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'preact/hooks';
 import { byId } from './instruments.js';
+import { pageById } from './pages.js';
 
 /**
- * A router for exactly what Blooom needs: the journey at the root and one
- * path per instrument room ("/tho", "/dem-nay"...). Real paths, so links can
- * be shared and the back button closes a room. GitHub Pages serves deep links
- * through its 404.html copy of index.html; Vercel rewrites to index.html.
+ * A router for exactly what Blooom needs: the journey at the root, one path
+ * per instrument room ("/tho", "/dem-nay"...), one per document page
+ * ("/bao-chi", "/quyen-rieng-tu"...) and a not-found page for anything else.
+ * Real paths, so links can be shared and the back button closes a room. The
+ * build writes one HTML file per route (see vite.config.js), so every host
+ * serves a deep link with its own title and share picture.
  */
 export const BASE = import.meta.env.BASE_URL;
 
@@ -15,10 +18,16 @@ export function parse(pathname = location.pathname, search = location.search) {
   let rest = pathname.startsWith(BASE)
     ? pathname.slice(BASE.length)
     : pathname.replace(/^\//, '');
-  rest = rest.replace(/\/+$/, '');
+  // A route's own file ("tho.html") is the same place as its clean path.
+  rest = rest
+    .replace(/\/+$/, '')
+    .replace(/(^|\/)index\.html$/, '')
+    .replace(/\.html$/, '');
   const params = new URLSearchParams(search);
-  if (rest && byId(rest)) return { name: 'room', id: rest, params };
-  return { name: 'home', id: null, params };
+  if (!rest) return { name: 'home', id: null, params };
+  if (byId(rest)) return { name: 'room', id: rest, params };
+  if (rest !== '404' && pageById(rest)) return { name: 'page', id: rest, params };
+  return { name: 'page', id: '404', params };
 }
 
 export const href = (path = '') => BASE + path.replace(/^\//, '');

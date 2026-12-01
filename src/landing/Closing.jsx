@@ -11,6 +11,7 @@ import { exportAll, clearAll, downloadFile } from '../lib/storage.js';
 import { toast } from '../ui/toast.jsx';
 import { Icon } from '../ui/Icon.jsx';
 import { Logo } from '../ui/Logo.jsx';
+import { SiteLinks } from '../ui/SiteLinks.jsx';
 
 const WORKSPACE = import.meta.env.VITE_WORKSPACE !== 'off';
 
@@ -130,6 +131,7 @@ export function Closing() {
                 GitHub
               </a>
             </p>
+            <SiteLinks class="colophon__links" />
             <p class="colophon__small">
               Thời tiết:{' '}
               <a href="https://open-meteo.com/" rel="noopener">

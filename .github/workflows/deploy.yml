@@ -54,11 +54,9 @@ jobs:
           # the six instruments ship, the sign-in links do not.
           VITE_WORKSPACE: 'off'
 
-      - name: Add SPA fallback
-        # GitHub Pages has no server-side routing. Serving index.html for 404s
-        # means a deep link to an instrument (/tho, /dem-nay...) or a refresh
-        # still loads the app, which then opens the right room.
-        run: cp dist/index.html dist/404.html
+      # No SPA fallback needed: the build writes one HTML file per route
+      # (tho.html, bao-chi.html…), which Pages serves at /tho, /bao-chi…,
+      # and a real 404.html for everything else.
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5

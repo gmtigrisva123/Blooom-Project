@@ -69,3 +69,6 @@ graphify-out/20*/
 # Server build output and the embedded development database
 dist-server/
 .data/
+
+# Agent worktrees (Claude Code)
+.claude/worktrees/

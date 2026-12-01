@@ -1371,3 +1371,37 @@
   opacity: 1;
   transform: none;
 }
+
+/* ---------- Site links: the small print, as a row ---------- */
+
+.sitelinks ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: inherit;
+  gap: 0.25rem 1.25rem;
+  font-size: var(--t-label);
+}
+
+.sitelinks a {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 0.25em;
+  transition:
+    color var(--dur-1),
+    text-decoration-color var(--dur-1);
+}
+
+.sitelinks a:hover,
+.sitelinks a[aria-current='page'] {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+.colophon__links {
+  margin-top: var(--sp-2);
+}
+
+.page__foot .sitelinks ul {
+  justify-content: center;
+}

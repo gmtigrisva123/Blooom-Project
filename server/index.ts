@@ -18,6 +18,10 @@ import { EnvError, loadEnv } from './env.js';
 import { currentSession } from './http.js';
 import { sweepRateLimits } from './lib/rateLimit.js';
 
+/** Only what the six instruments use: location for the weather, nothing else. */
+const PERMISSIONS_POLICY =
+  'geolocation=(self), camera=(), microphone=(), payment=(), usb=(), browsing-topics=()';
+
 try {
   process.loadEnvFile();
 } catch {
@@ -35,13 +39,22 @@ async function main() {
   const hasSite = existsSync(landing);
 
   if (hasSite) {
-    const html = (file: string) => (c: Context) => {
-      c.header('Cache-Control', 'no-cache');
-      c.header('X-Frame-Options', 'DENY');
-      c.header('X-Content-Type-Options', 'nosniff');
-      c.header('Referrer-Policy', 'same-origin');
-      return c.html(readFileSync(file, 'utf8'));
-    };
+    const https = env.appUrl.startsWith('https://');
+    // The content policy travels inside each page as a <meta> (written by the
+    // build); these are what a meta tag cannot say.
+    const html =
+      (file: string, status: 200 | 404 = 200) =>
+      (c: Context) => {
+        c.header('Cache-Control', 'no-cache');
+        c.header('Content-Security-Policy', "frame-ancestors 'none'");
+        c.header('X-Frame-Options', 'DENY');
+        c.header('X-Content-Type-Options', 'nosniff');
+        c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
+        c.header('Permissions-Policy', PERMISSIONS_POLICY);
+        c.header('Cross-Origin-Opener-Policy', 'same-origin');
+        if (https) c.header('Strict-Transport-Security', 'max-age=63072000; includeSubDomains');
+        return c.html(readFileSync(file, 'utf8'), status);
+      };
     const hasShell = existsSync(shell);
 
     if (hasShell) {
@@ -64,6 +77,7 @@ async function main() {
       app.get(`${base}dang-ky`, entry);
     }
 
+    app.get(base, html(landing));
     app.use(
       `${base}assets/*`,
       serveStatic({
@@ -81,8 +95,20 @@ async function main() {
         rewriteRequestPath: (path) => path.slice(base.length - 1)
       })
     );
-    // Deep links to an instrument (/tho, /dem-nay…) open the landing app.
-    app.get(`${base}*`, html(landing));
+    // Every public route has its own HTML file, written by the build with
+    // that route's title and share card (tho.html, bao-chi.html…). A path
+    // with a trailing slash goes to its clean form; anything else is a 404.
+    const notFound = join(staticDir, '404.html');
+    app.get(`${base}*`, (c) => {
+      const rest = c.req.path.slice(base.length);
+      const slug = rest.replace(/\/+$/, '');
+      if (slug && slug !== rest) return c.redirect(`${base}${slug}`, 301);
+      if (/^[a-z0-9-]+$/.test(slug) && slug !== '404') {
+        const file = join(staticDir, `${slug}.html`);
+        if (existsSync(file)) return html(file)(c);
+      }
+      return existsSync(notFound) ? html(notFound, 404)(c) : html(landing)(c);
+    });
   }
 
   // Expired sessions and old throttle counters are dead weight; sweep them now and then.
