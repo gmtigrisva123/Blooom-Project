@@ -6,12 +6,12 @@
 - Unclassified: 12 file(s) not represented in the graph (top: (none) 7, .glsl 3, .example 1)
 
 ## Summary
-- 1584 nodes · 4655 edges · 70 communities (66 shown, 4 thin omitted)
+- 1584 nodes · 4654 edges · 70 communities (66 shown, 4 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 39 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `40712565`
+- Built from commit: `86394ec8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -92,21 +92,21 @@
 3. `preact` - 46 edges
 4. `authRoutes()` - 33 edges
 5. `AppError` - 32 edges
-6. `DemNayRoom()` - 27 edges
-7. `GiaThatRoom()` - 27 edges
+6. `GiaThatRoom()` - 27 edges
+7. `DemNayRoom()` - 27 edges
 8. `Insight()` - 26 edges
 9. `formatClock()` - 24 edges
-10. `navigate()` - 24 edges
+10. `link()` - 24 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Không gian làm việc và máy chủ` --references--> `AppError`  [INFERRED]
-  CONTRIBUTING.md → server/lib/errors.ts
 - `Bầu trời (`src/gl/`)` --references--> `inkFor()`  [INFERRED]
   DESIGN.md → src/gl/look.js
 - `Chuyển động` --references--> `dwell()`  [INFERRED]
   DESIGN.md → src/landing/director.js
 - `Chuyển động` --references--> `useSmoothText()`  [INFERRED]
   DESIGN.md → src/workspace/lib/hooks.ts
+- `Không gian làm việc và máy chủ` --references--> `AppError`  [INFERRED]
+  CONTRIBUTING.md → server/lib/errors.ts
 - `Tiêu chuẩn mã nguồn` --references--> `useScene()`  [INFERRED]
   CONTRIBUTING.md → src/lib/hooks.js
 
@@ -388,16 +388,16 @@ Nodes (6): 6.0.0, 6.1.0 — Tháng 12 năm 2026 · Sẵn sàng ra mắt, Bảo m
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `preact` connect `PriceDemo.jsx` to `GiaThatRoom.jsx`, `DemNayRoom.jsx`, `TroiRoom.jsx`, `Icon`, `Press.jsx`, `ThoRoom.jsx`, `Package Metadata`, `dependencies`, `GoRoiRoom.jsx`, `state.ts`, `PageShell.jsx`, `App.tsx`, `Insight.tsx`, `Shell.tsx`, `Account.tsx`, `Chrome.jsx`, `ics.js`, `main.tsx`, `main.jsx`, `Home.tsx`, `primitives.tsx`, `ConBaoNhieuRoom.jsx`?**
-  _High betweenness centrality (0.277) - this node is a cross-community bridge._
+  _High betweenness centrality (0.322) - this node is a cross-community bridge._
 - **What connects `RFC-5545` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `fakeGateway.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.11333333333333333 - nodes in this community are weakly interconnected._
 - **Why does `drizzle-orm` connect `client.ts` to `auth.ts`, `supabase.test.ts`, `records.ts`, `Package Metadata`, `dependencies`, `review.ts`, `passwordReset.test.ts`, `types.ts`, `http.ts`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
+  _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **Should `GiaThatRoom.jsx` be split into smaller, more focused modules?**
   _Cohesion score 0.12802275960170698 - nodes in this community are weakly interconnected._
-- **Why does `Chính sách bảo mật` connect `Chính sách bảo mật` to `CONTRIBUTING.md`?**
-  _High betweenness centrality (0.023) - this node is a cross-community bridge._
+- **Why does `scripts` connect `npm Scripts` to `Package Metadata`?**
+  _High betweenness centrality (0.020) - this node is a cross-community bridge._
 - **Should `DemNayRoom.jsx` be split into smaller, more focused modules?**
   _Cohesion score 0.14717741935483872 - nodes in this community are weakly interconnected._

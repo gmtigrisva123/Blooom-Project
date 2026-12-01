@@ -1217,5 +1217,11 @@
     "seen": 1796095809.2981424,
     "ast_hash": "f4458e2544da7f96343fae5b1e0a80c4",
     "semantic_hash": ""
+  },
+  "supabase/migrations/20261129000000_blooom_schema.sql": {
+    "mtime": 1796095499.9925969,
+    "seen": 1796095819.6962109,
+    "ast_hash": "b61d9e765d24313e693bf822454b7914",
+    "semantic_hash": ""
   }
 }
