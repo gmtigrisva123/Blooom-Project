@@ -16,7 +16,7 @@
       "destination": "/api"
     },
     {
-      "source": "/(app|dang-nhap|dang-ky)",
+      "source": "/(app|dang-nhap|dang-ky|quen-mat-khau|dat-lai-mat-khau)",
       "destination": "/app.html"
     },
     {
@@ -39,7 +39,7 @@
       ]
     },
     {
-      "source": "/(app|dang-nhap|dang-ky)(.*)",
+      "source": "/(app|dang-nhap|dang-ky|quen-mat-khau|dat-lai-mat-khau)(.*)",
       "headers": [
         {
           "key": "X-Frame-Options",

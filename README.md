@@ -50,7 +50,7 @@ Phần có tài khoản. Bạn viết một **ghi chép** thuộc một trong b�
 
 Điểm tổng luôn là trung bình cộng của bốn tiêu chí, do máy chủ tính chứ không lấy từ model, nên con số to không bao giờ mâu thuẫn với bốn thanh bên dưới. Câu trả lời của model được kiểm lại trước khi lưu: tiêu chí lạ bị bỏ, điểm bị kẹp về 0–100, và một gợi ý viết lại chỉ được giữ nếu câu nó trích **có thật** trong ghi chép.
 
-Ngoài ra: nhiều không gian cho một tài khoản, danh sách việc cần làm gom theo ghi chép, bảng lệnh `Ctrl/⌘ K` (tìm không cần gõ dấu), tự lưu khi gõ, xoá có hoàn tác, giao diện tối/sáng, tải toàn bộ dữ liệu về hoặc xoá hẳn tài khoản.
+Ngoài ra: nhiều không gian cho một tài khoản, danh sách việc cần làm gom theo ghi chép, bảng lệnh `Ctrl/⌘ K` (tìm không cần gõ dấu), tự lưu khi gõ, xoá có hoàn tác, giao diện tối/sáng, quên mật khẩu (liên kết đặt lại gửi qua email bằng [Resend](https://resend.com); khi chạy thử, liên kết in ra nhật ký máy chủ), tải toàn bộ dữ liệu về hoặc xoá hẳn tài khoản.
 
 Ghi chép của không gian được lưu trên máy chủ. Khi bạn nhờ nhận xét, nội dung ghi chép đó được gửi qua [freellmapi](https://github.com/tashfeenahmed/freellmapi) tới một nhà cung cấp AI — xem [SECURITY.md](SECURITY.md).
 

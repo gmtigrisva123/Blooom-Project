@@ -17,7 +17,8 @@ const BASE_PATH = process.env.BASE_PATH ?? '/Blooom-Project/';
 const WORKSPACE = process.env.VITE_WORKSPACE !== 'off';
 
 /** Paths that belong to the workspace app (app.html) rather than the landing. */
-const WORKSPACE_ROUTE = /^(?:app(?:\/.*)?|dang-nhap|dang-ky)\/?$/;
+const WORKSPACE_ROUTE =
+  /^(?:app(?:\/.*)?|dang-nhap|dang-ky|quen-mat-khau|dat-lai-mat-khau)\/?$/;
 
 /**
  * In dev and preview, serve app.html for every workspace route, the way

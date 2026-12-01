@@ -10,6 +10,7 @@ import { openDatabase, type Database } from '../db/client.js';
 import { loadEnv, type Env } from '../env.js';
 import type { Deps } from '../http.js';
 import { AiGateway } from '../services/aiGateway.js';
+import type { Mailer, MailMessage } from '../services/mail.js';
 import { startFakeGateway, type FakeGateway } from './fakeGateway.js';
 
 export interface Reply<T = unknown> {
@@ -108,11 +109,25 @@ export class TestClient {
   }
 }
 
+/** Keeps every message the app sends, so a test can open it and follow its link. */
+export class Outbox implements Mailer {
+  readonly enabled = true;
+  readonly messages: MailMessage[] = [];
+  /** Set to make sends fail the way an unreachable mail provider would. */
+  failure: Error | undefined;
+
+  async send(message: MailMessage): Promise<void> {
+    if (this.failure) throw this.failure;
+    this.messages.push(message);
+  }
+}
+
 export interface Harness {
   app: App;
   deps: Deps;
   env: Env;
   fake: FakeGateway;
+  outbox: Outbox;
   database: Database;
   origin: string;
   client(): TestClient;
@@ -123,7 +138,7 @@ export interface Harness {
 
 export async function createHarness(
   overrides: Record<string, string> = {},
-  options: { fetch?: typeof fetch } = {}
+  options: { fetch?: typeof fetch; mail?: Mailer } = {}
 ): Promise<Harness> {
   const fake = await startFakeGateway();
   const origin = 'http://localhost:3000';
@@ -137,6 +152,7 @@ export async function createHarness(
   });
   const database = await openDatabase({ pgliteDir: 'memory' });
   let offset = 0;
+  const outbox = new Outbox();
   const gateway = new AiGateway(
     {
       baseUrl: env.ai.baseUrl,
@@ -161,7 +177,9 @@ export async function createHarness(
     gateway,
     now: () => new Date(Date.now() + offset),
     fetch: options.fetch ?? (() => Promise.reject(new Error('No outbound HTTP in tests'))),
-    passwordParams: TEST_PARAMS
+    mail: options.mail ?? outbox,
+    passwordParams: TEST_PARAMS,
+    sleep: () => Promise.resolve()
   };
   const app = createApp(deps);
   return {
@@ -169,6 +187,7 @@ export async function createHarness(
     deps,
     env,
     fake,
+    outbox,
     database,
     origin,
     client: () => new TestClient(app, origin),

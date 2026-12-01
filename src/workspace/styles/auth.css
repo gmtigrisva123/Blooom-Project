@@ -29,6 +29,8 @@
   margin: auto;
   padding: var(--s-10) 0;
   display: grid;
+  /* One column that never grows past the box, whatever a child's content. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-4);
   animation: view-in var(--d-4) var(--ease-out) both;
 }
@@ -48,6 +50,7 @@
   font-size: var(--t-lead);
   line-height: 1.5;
   margin-top: -6px;
+  text-wrap: pretty;
 }
 
 .auth__banner {
@@ -142,6 +145,151 @@
 .auth__foot {
   color: var(--ink-3);
   font-size: var(--t-small);
+}
+
+/* ---------- Forgotten password ---------- */
+
+/* Headings take focus when the screen changes under them; no ring needed. */
+.auth__title:focus {
+  outline: none;
+}
+
+.auth__secret {
+  position: relative;
+}
+
+/* Drawn on the label's row, after the password box in tab order. */
+.auth__forgot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: var(--t-ui);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--dawn);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--d-1) ease;
+}
+
+.auth__forgot:hover {
+  border-color: var(--dawn-line);
+}
+
+.auth__legal {
+  margin-top: calc(-1 * var(--s-1));
+  color: var(--ink-3);
+  font-size: var(--t-small);
+  line-height: 1.55;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.auth__legal a {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--line-3);
+  text-underline-offset: 2px;
+  transition:
+    color var(--d-1) ease,
+    text-decoration-color var(--d-1) ease;
+}
+
+.auth__legal a:hover {
+  color: var(--ink-1);
+  text-decoration-color: currentColor;
+}
+
+.auth__seal {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  color: var(--dawn);
+  background: var(--dawn-wash);
+  border: 1px solid var(--dawn-line);
+  box-shadow: inset 0 1px 0 var(--spec);
+}
+
+.auth__seal--muted {
+  color: var(--ink-2);
+  background: var(--bg-card);
+  border-color: var(--line-2);
+}
+
+.auth__sent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--line-2);
+  box-shadow: inset 0 1px 0 var(--spec);
+  color: var(--ink-1);
+  font-size: var(--t-body);
+}
+
+.auth__sent > svg {
+  flex: none;
+  color: var(--ink-3);
+}
+
+.auth__sent-to {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.auth__change {
+  flex: none;
+  margin-right: -4px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  color: var(--dawn);
+  font-size: var(--t-ui);
+  font-weight: 500;
+  transition: background-color var(--d-1) ease;
+}
+
+.auth__change:hover {
+  background: var(--dawn-wash);
+}
+
+.auth__hint,
+.auth__fine {
+  color: var(--ink-3);
+  font-size: var(--t-small);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.auth__fine,
+.auth__hint--center {
+  text-align: center;
+}
+
+.auth__fine {
+  margin-top: calc(-1 * var(--s-1));
+}
+
+.auth__status {
+  color: var(--ok);
+  font-size: var(--t-body);
+  line-height: 1.45;
+}
+
+/* Kept in the accessibility tree while empty, so what it says next is announced. */
+.auth__status:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 /* ---------- The exhibit ---------- */

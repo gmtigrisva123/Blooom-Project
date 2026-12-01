@@ -62,6 +62,29 @@ export const sessions = pgTable(
   (t) => [index('sessions_user_idx').on(t.userId), index('sessions_expiry_idx').on(t.expiresAt)]
 );
 
+/**
+ * One-time links to set a new password. Like sessions, only the SHA-256 of
+ * the token is kept; the token itself exists only in the e-mail.
+ */
+export const passwordResets = pgTable(
+  'password_resets',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    tokenHash: text('token_hash').notNull(),
+    createdAt: at('created_at').notNull().defaultNow(),
+    expiresAt: at('expires_at').notNull(),
+    /** Set the moment the link is spent; a used link never works again. */
+    usedAt: at('used_at')
+  },
+  (t) => [
+    uniqueIndex('password_resets_token_key').on(t.tokenHash),
+    index('password_resets_user_idx').on(t.userId)
+  ]
+);
+
 export const oauthAccounts = pgTable(
   'oauth_accounts',
   {

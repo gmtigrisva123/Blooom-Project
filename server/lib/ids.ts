@@ -2,7 +2,8 @@ import { randomBytes } from 'node:crypto';
 
 const ALPHABET = '0123456789abcdefghjkmnpqrstvwxyz'; // Crockford base32, no look-alikes
 
-export type IdPrefix = 'usr' | 'ws' | 'rec' | 'rev' | 'task' | 'eval' | 'log' | 'step' | 'rw';
+export type IdPrefix =
+  'usr' | 'ws' | 'rec' | 'rev' | 'task' | 'eval' | 'log' | 'step' | 'rw' | 'pwr';
 
 /** A random, URL-safe id with a readable prefix: "rec_8f3k…". 100 bits. */
 export function newId(prefix: IdPrefix): string {

@@ -5,13 +5,15 @@
  *
  * Signed-out visitors never receive the workspace shell: a request for
  * /app/* without a valid session is redirected to the sign-in page before
- * any file is read.
+ * any file is read. The page that spends a password reset link is open to
+ * everyone, signed in or not.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import type { Context } from 'hono';
+import { deleteExpiredPasswordResets } from './auth/passwordResets.js';
 import { deleteExpiredSessions } from './auth/sessions.js';
 import { bootstrap } from './app.js';
 import { EnvError, loadEnv } from './env.js';
@@ -62,6 +64,9 @@ async function main() {
       app.get(`${base}app/*`, guard);
       app.get(`${base}dang-nhap`, entry);
       app.get(`${base}dang-ky`, entry);
+      app.get(`${base}quen-mat-khau`, entry);
+      // A reset link works whoever is signed in on this browser.
+      app.get(`${base}dat-lai-mat-khau`, workspace);
     }
 
     app.use(
@@ -85,10 +90,12 @@ async function main() {
     app.get(`${base}*`, html(landing));
   }
 
-  // Expired sessions and old throttle counters are dead weight; sweep them now and then.
+  // Expired sessions, reset links and old throttle counters are dead weight;
+  // sweep them now and then.
   const sweep = () =>
     Promise.all([
       deleteExpiredSessions(deps.db, new Date()),
+      deleteExpiredPasswordResets(deps.db, new Date()),
       sweepRateLimits(deps.db, new Date())
     ]).catch(() => undefined);
   void sweep();
@@ -99,11 +106,17 @@ async function main() {
     const ai = env.ai.baseUrl
       ? `freellmapi tại ${env.ai.baseUrl}`
       : 'chưa cấu hình (FREELMAPI_BASE_URL)';
+    const mail = env.mail.resendApiKey
+      ? `Resend, gửi từ ${env.mail.from}`
+      : deps.mail.enabled
+        ? 'chưa cấu hình (RESEND_API_KEY) — liên kết đặt lại mật khẩu in ra đây'
+        : 'chưa cấu hình (RESEND_API_KEY) — tắt đặt lại mật khẩu qua email';
     console.log(`Blooom API   http://localhost:${info.port}${base}api`);
     console.log(
       `Cơ sở dữ liệu ${database.engine === 'postgres' ? 'PostgreSQL' : `PGlite (${env.pgliteDir})`}`
     );
     console.log(`AI           ${ai}`);
+    console.log(`Thư          ${mail}`);
     if (hasSite) console.log(`Trang web    http://localhost:${info.port}${base}`);
   });
 

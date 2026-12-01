@@ -8,6 +8,8 @@ import { BASE } from './api';
 export type Route =
   | { name: 'login' }
   | { name: 'signup' }
+  | { name: 'forgot' }
+  | { name: 'reset' }
   | { name: 'home' }
   | { name: 'records' }
   | { name: 'record'; id: string }
@@ -17,6 +19,8 @@ export type Route =
 export const paths = {
   login: 'dang-nhap',
   signup: 'dang-ky',
+  forgot: 'quen-mat-khau',
+  reset: 'dat-lai-mat-khau',
   home: 'app',
   records: 'app/ghi-chep',
   record: (id: string) => `app/ghi-chep/${id}`,
@@ -29,6 +33,8 @@ export function parse(pathname: string): Route {
     .split('/');
   if (rest[0] === paths.login) return { name: 'login' };
   if (rest[0] === paths.signup) return { name: 'signup' };
+  if (rest[0] === paths.forgot) return { name: 'forgot' };
+  if (rest[0] === paths.reset) return { name: 'reset' };
   if (rest[0] !== 'app') return { name: 'not-found' };
   if (rest.length === 1) return { name: 'home' };
   if (rest[1] === 'ghi-chep') {

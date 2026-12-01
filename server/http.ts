@@ -19,16 +19,21 @@ import type { Env } from './env.js';
 import { AppError, invalid, notFound, unauthorized } from './lib/errors.js';
 import { readSession } from './auth/sessions.js';
 import type { AiGateway } from './services/aiGateway.js';
+import type { Mailer } from './services/mail.js';
 
 export interface Deps {
   env: Env;
   db: Db;
   gateway: AiGateway;
   now: () => Date;
-  /** Outbound HTTP for OAuth; swapped for a stub in tests. */
+  /** Outbound HTTP for OAuth and mail; swapped for a stub in tests. */
   fetch: typeof fetch;
+  /** Outgoing e-mail (services/mail.ts); an outbox the tests can read. */
+  mail: Mailer;
   /** Cheaper password hashing for the test suite. */
   passwordParams?: { N: number; r: number; p: number };
+  /** A real pause unless replaced; the tests make it instant. */
+  sleep?: (ms: number) => Promise<void>;
 }
 
 export type AppEnv = {
