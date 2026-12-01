@@ -35,7 +35,9 @@ Các lớp bảo vệ đang có:
 - **Chèn lệnh vào lời nhắc (prompt injection)**: ghi chép được bọc trong thẻ dữ liệu và model được dặn bỏ qua mọi mệnh lệnh bên trong. Đầu ra của model được kiểm tra lại (tiêu chí, khoảng điểm, độ dài, câu trích có thật) và luôn hiển thị dưới dạng văn bản thuần.
 - **Rời đi**: tải toàn bộ dữ liệu về một tệp JSON, hoặc xoá tài khoản — xoá theo dây chuyền mọi không gian, ghi chép, nhận xét, việc cần làm, phiên và nhật ký.
 
-Chưa có, và nên biết trước khi dùng cho dữ liệu nhạy cảm: xác minh email, xác thực hai lớp, mã hoá nội dung ghi chép khi lưu, và tiêu đề Content-Security-Policy.
+- **Chính sách nội dung (CSP)**: mỗi trang mang một `Content-Security-Policy` trong thẻ `<meta>` do bước build viết ra: chỉ chạy script của chính trang (script nội tuyến duy nhất, chọn giao diện sáng/tối của không gian, được cho phép bằng mã băm SHA-256), chỉ kết nối tới chính máy chủ và — riêng trang chủ — ba địa chỉ của Open-Meteo, `object-src 'none'`, `base-uri` và `form-action` giới hạn trong trang. Máy chủ Node và Vercel gửi thêm `frame-ancestors 'none'`, `X-Frame-Options: DENY`, HSTS (khi chạy HTTPS), `Permissions-Policy` (chỉ cho phép định vị, tắt camera, micro, thanh toán, USB), `Cross-Origin-Opener-Policy` và `nosniff`.
+
+Chưa có, và nên biết trước khi dùng cho dữ liệu nhạy cảm: xác minh email, xác thực hai lớp, và mã hoá nội dung ghi chép khi lưu.
 
 ### Những vấn đề đáng quan tâm
 

@@ -1,7 +1,7 @@
 {
   "name": "blooom",
   "private": true,
-  "version": "6.0.0",
+  "version": "6.1.0",
   "type": "module",
   "description": "Blooom: sáu công cụ nhỏ cho một ngày dễ thở hơn, và một không gian riêng để viết ra điều đang nghĩ rồi nhờ AI làm sáng tỏ thành việc làm được.",
   "keywords": [

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { Logo } from './Logo.jsx';
 import { Icon } from './Icon.jsx';
+import { SiteLinks } from './SiteLinks.jsx';
 import { useFrame } from '../lib/hooks.js';
 import { sky } from '../gl/stage.js';
 import { inkFor } from '../gl/look.js';
@@ -277,6 +278,8 @@ export function Menu({ open, onClose }) {
             máy bạn
           </span>
         </div>
+        {/* Opening a page closes the menu: App does that on every navigation. */}
+        <SiteLinks class="menu__pages" />
       </div>
     </div>
   );

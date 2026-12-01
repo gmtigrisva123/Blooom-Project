@@ -64,6 +64,25 @@ Ghi chép của không gian được lưu trên máy chủ. Khi bạn nhờ nh�
 
 Mọi công thức nằm trong [`src/logic/`](src/logic) và có unit test.
 
+## Giới thiệu, báo chí và pháp lý
+
+Bốn trang đọc mở trong cùng lớp với sáu công cụ, mỗi trang dưới bầu trời của một giờ riêng:
+
+| Đường dẫn         | Trang                                                                                                                                                                                                            |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/gioi-thieu`     | Câu chuyện, ba nguyên tắc, nguồn khoa học của từng con số, cách bầu trời được làm ra.                                                                                                                            |
+| `/bao-chi`        | Bộ tư liệu báo chí: thông tin nhanh, đoạn giới thiệu ba độ dài có nút chép, những góc để viết, ảnh chụp 2×, logo, biểu tượng, màu, chữ, cách viết tên, liên hệ, và **tải trọn bộ (.zip)** kèm thông cáo báo chí. |
+| `/quyen-rieng-tu` | Chính sách quyền riêng tư viết theo đúng cách Blooom xử lý dữ liệu, có nút tải hoặc xoá dữ liệu của sáu công cụ ngay trong trang.                                                                                |
+| `/dieu-khoan`     | Điều khoản sử dụng: dịch vụ miễn phí, nội dung là của bạn, các con số là ước tính chứ không phải lời khuyên y tế hay tài chính.                                                                                  |
+
+Đường dẫn lạ mở một trang **404** thật (máy chủ trả mã 404), với lối quay về sáu công cụ.
+
+**Mỗi đường dẫn có thẻ chia sẻ riêng.** Lúc build, [`scripts/site/html.ts`](scripts/site/html.ts) viết một bản `index.html` cho từng công cụ và trang (`tho.html`, `bao-chi.html`…) với tiêu đề, mô tả, liên kết chuẩn, ảnh 1200×630 và dữ liệu có cấu trúc của riêng nó — Zalo, Facebook hay Slack không chạy JavaScript, nên đây là cách duy nhất để một link `/tho` hiện đúng là Thở. Cùng lúc build viết `sitemap.xml`, `robots.txt`, `404.html` và đóng gói `press/blooom-bo-tu-lieu.zip`.
+
+Ảnh chia sẻ trong `public/og/` được vẽ bằng chính bầu trời WebGL, còn ảnh chụp, logo và biểu tượng trong `public/press/` được chụp từ trang thật lúc 06:40 một buổi sáng Hà Nội (thời tiết giả lập cố định). Vẽ lại tất cả bằng `npm run press:assets` khi giao diện đổi. Văn bản báo chí nằm ở [`docs/press/`](docs/press); danh sách việc trước ngày ra mắt và bản nháp bài đăng ở [`docs/launch/`](docs/launch/README.md).
+
+Địa chỉ liên hệ trên các trang đặt bằng `VITE_CONTACT_EMAIL` và `VITE_PRESS_EMAIL` lúc build; thiếu thì trang trỏ về GitHub của dự án thay vì bịa ra một địa chỉ.
+
 ## Thiết kế và chuyển động
 
 Toàn bộ hệ thống thiết kế ở [`DESIGN.md`](DESIGN.md). Tóm tắt:
@@ -122,6 +141,7 @@ Chưa có khoá mà muốn thử giao diện? `npm run dev:ai-stub` chạy một
 | ---------------------- | -------------------------------------------------------------------- |
 | `npm run dev`          | Chạy API và trang web cùng lúc                                       |
 | `npm run dev:ai-stub`  | Gateway giả lập freellmapi để thử giao diện khi chưa có khoá         |
+| `npm run press:assets` | Vẽ lại ảnh chia sẻ, ảnh chụp, logo cho báo chí (cần `npm run dev`)   |
 | `npm run build`        | Build trang vào `dist/`                                              |
 | `npm run build:server` | Biên dịch máy chủ vào `dist-server/`                                 |
 | `npm start`            | Chạy máy chủ đã biên dịch; nếu có `dist/` thì phục vụ luôn trang web |
@@ -137,7 +157,7 @@ Chưa có khoá mà muốn thử giao diện? `npm run dev:ai-stub` chạy một
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Một máy chủ Node** | `BASE_PATH=/ npm run build && npm run build:server && npm start`. Một tiến trình, một cổng: API, trang web, và chuyển hướng `/app/*` về trang đăng nhập khi chưa có phiên. Đây là đường đã được kiểm thử đầu-cuối.                                                                                                                                     |
 | **Vercel**           | `vercel.json` build trang tĩnh và đưa `/api/*` vào hàm [`api/index.ts`](api/index.ts). Bắt buộc đặt `DATABASE_URL` (PostgreSQL, ví dụ Supabase — xem [`supabase/README.md`](supabase/README.md)), `APP_URL` và các biến `FREELMAPI_*` trỏ tới một freellmapi truy cập được từ internet. Cấu hình có sẵn nhưng **chưa được chạy thử trên Vercel thật**. |
-| **GitHub Pages**     | Chỉ phục vụ tệp tĩnh, nên [`deploy.yml`](.github/workflows/deploy.yml) build với `VITE_WORKSPACE=off`: có sáu công cụ, không có không gian làm việc.                                                                                                                                                                                                   |
+| **GitHub Pages**     | Chỉ phục vụ tệp tĩnh, nên [`deploy.yml`](.github/workflows/deploy.yml) build với `VITE_WORKSPACE=off`: có sáu công cụ và bốn trang đọc, không có không gian làm việc. Mỗi đường dẫn đã có tệp HTML riêng, nên không cần mẹo sao chép `404.html`.                                                                                                       |
 
 Biến môi trường đầy đủ ở [`.env.example`](.env.example).
 
@@ -148,7 +168,11 @@ DESIGN.md                Hệ thống thiết kế (trang chủ và không gian 
 index.html               Trang chủ: hành trình một ngày và sáu công cụ
 app.html                 Không gian làm việc: đăng nhập, ghi chép, nhận xét
 api/index.ts             Điểm vào cho Vercel
-public/                  Biểu tượng, ảnh chia sẻ, manifest
+public/                  Biểu tượng, manifest, og/ (ảnh chia sẻ), press/ (ảnh cho báo chí)
+docs/press/              Thông cáo báo chí và thông tin nhanh (vào bộ .zip ở /bao-chi)
+docs/launch/             Việc cần làm trước ngày ra mắt, bản nháp bài đăng
+scripts/site/            Lúc build: HTML riêng cho từng đường dẫn, CSP, sitemap, robots, zip
+scripts/press-assets.mjs Vẽ lại ảnh chia sẻ và bộ ảnh báo chí
 supabase/                Nơi lưu dữ liệu người dùng trên Supabase: bảng SQL, cấu hình CLI, hướng dẫn
 shared/                  Dùng chung cho trình duyệt và máy chủ: bốn loại ghi chép và tiêu chí,
                          thang điểm, so sánh trước/sau, kiểu dữ liệu của API
@@ -164,6 +188,7 @@ server/
 src/
 ├── main.jsx             Khởi động trang chủ: bầu trời, cuộn, cảnh, ứng dụng
 ├── app/ engine/ gl/ fx/ landing/ rooms/ logic/ lib/ ui/ styles/   Trang chủ và sáu công cụ
+├── pages/               Giới thiệu, Báo chí, Quyền riêng tư, Điều khoản, 404
 └── workspace/           Không gian làm việc (Preact + TypeScript + signals)
     ├── state.ts         Toàn bộ trạng thái và thao tác: tự lưu, cập nhật lạc quan, chạy nhận xét
     ├── lib/             API client, router, định dạng tiếng Việt, hooks
