@@ -30,6 +30,11 @@ export interface SessionDTO {
   providers: OAuthProviderId[];
 }
 
+/** A password reset link that can still be used, and the account it is for. */
+export interface ResetLinkDTO {
+  email: string;
+}
+
 export interface RecordDTO {
   id: string;
   workspaceId: string;

@@ -16,6 +16,7 @@ import type {
   RecordDetail,
   RecordDTO,
   RecordSummary,
+  ResetLinkDTO,
   RevisionDTO,
   SessionDTO,
   TaskDTO,
@@ -116,6 +117,10 @@ export const api = {
     post<SessionDTO>('/auth/signup', input),
   login: (input: { email: string; password: string }) => post<SessionDTO>('/auth/login', input),
   logout: () => post<void>('/auth/logout'),
+  forgotPassword: (email: string) => post<{ ok: true }>('/auth/password/forgot', { email }),
+  checkResetLink: (token: string) => post<ResetLinkDTO>('/auth/password/check', { token }),
+  resetPassword: (input: { token: string; password: string }) =>
+    post<SessionDTO>('/auth/password/reset', input),
   oauthUrl: (provider: string, next: string) =>
     `${API}/auth/oauth/${provider}/start?next=${encodeURIComponent(next)}`,
 

@@ -50,7 +50,8 @@ const OPEN_METEO = [
 ];
 
 /** Paths that belong to the workspace app (app.html) rather than the landing. */
-const WORKSPACE_ROUTE = /^(?:app(?:\/.*)?|dang-nhap|dang-ky)\/?$/;
+const WORKSPACE_ROUTE =
+  /^(?:app(?:\/.*)?|dang-nhap|dang-ky|quen-mat-khau|dat-lai-mat-khau)\/?$/;
 
 /**
  * In dev and preview, serve app.html for every workspace route, the way

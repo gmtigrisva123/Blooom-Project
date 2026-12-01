@@ -231,3 +231,31 @@ begin
   end if;
 end
 $$;
+
+-- 0004_password_resets
+do $$
+begin
+  if not exists (select 1 from public.schema_migrations where id = '0004_password_resets') then
+    execute $migration$
+      create table password_resets (
+        id text primary key,
+        user_id text not null references users (id) on delete cascade,
+        token_hash text not null,
+        created_at timestamptz not null default now(),
+        expires_at timestamptz not null,
+        used_at timestamptz
+      )
+    $migration$;
+    execute $migration$
+      create unique index password_resets_token_key on password_resets (token_hash)
+    $migration$;
+    execute $migration$
+      create index password_resets_user_idx on password_resets (user_id)
+    $migration$;
+    execute $migration$
+      alter table password_resets enable row level security
+    $migration$;
+    insert into public.schema_migrations (id) values ('0004_password_resets');
+  end if;
+end
+$$;

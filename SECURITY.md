@@ -20,6 +20,7 @@ Có tài khoản và có máy chủ. Những gì rời khỏi trình duyệt:
 | Ghi chép, việc cần làm, bản lưu trước khi sửa             | Cơ sở dữ liệu của máy chủ, gắn với tài khoản.                                                                                            |
 | Tiêu đề và nội dung **một** ghi chép, khi bấm nhận xét    | Gateway `freellmapi` do người vận hành cấu hình, rồi tới một nhà cung cấp AI mà gateway chọn. Không gửi kèm tên, email hay mã tài khoản. |
 | Tên model, số token, thời gian, mã lỗi của mỗi lần gọi AI | Bảng `usage_logs` của máy chủ (không chứa nội dung ghi chép).                                                                            |
+| Email, tên và liên kết đặt lại, khi bấm "Quên mật khẩu"   | Resend (resend.com), dịch vụ gửi thư do người vận hành cấu hình, để gửi thư tới chính email đó.                                          |
 
 Người vận hành một bản Blooom cần biết: nhà cung cấp AI nào thực sự nhận nội dung là do cấu hình `freellmapi` của họ quyết định, và điều khoản của từng tầng miễn phí có thể cho phép dùng dữ liệu để huấn luyện.
 
@@ -29,11 +30,12 @@ Các lớp bảo vệ đang có:
 - **Chống giả mạo yêu cầu (CSRF)**: mọi yêu cầu thay đổi dữ liệu phải có `Origin` trùng với chính trang; `Sec-Fetch-Site: cross-site` bị từ chối.
 - **Phân quyền**: mọi truy vấn đều ràng theo chủ sở hữu không gian. Dữ liệu của người khác trả về `404`, không phải `403`, để không lộ là nó tồn tại.
 - **Giới hạn tần suất** (lưu trong cơ sở dữ liệu): đăng nhập sai theo email và theo IP, đăng ký theo IP, số lượt nhận xét mỗi giờ theo tài khoản.
+- **Quên mật khẩu**: liên kết đặt lại mang một mã ngẫu nhiên 256 bit; cơ sở dữ liệu chỉ lưu SHA-256 của mã. Liên kết hết hạn sau 30 phút, chỉ dùng được một lần, và mất hiệu lực khi có liên kết mới hơn. Đặt mật khẩu mới sẽ đăng xuất mọi phiên của tài khoản. Trang xin liên kết luôn trả cùng một câu trả lời, sau cùng một khoảng thời gian, dù email có tài khoản hay không, và bị giới hạn theo email lẫn theo IP.
 - **Dò email**: đăng nhập trả cùng một lỗi và tốn cùng thời gian dù email có tồn tại hay không. Riêng trang đăng ký có báo "email này đã có tài khoản" — một đánh đổi có chủ ý để người dùng không bị kẹt.
 - **Chèn lệnh vào lời nhắc (prompt injection)**: ghi chép được bọc trong thẻ dữ liệu và model được dặn bỏ qua mọi mệnh lệnh bên trong. Đầu ra của model được kiểm tra lại (tiêu chí, khoảng điểm, độ dài, câu trích có thật) và luôn hiển thị dưới dạng văn bản thuần.
 - **Rời đi**: tải toàn bộ dữ liệu về một tệp JSON, hoặc xoá tài khoản — xoá theo dây chuyền mọi không gian, ghi chép, nhận xét, việc cần làm, phiên và nhật ký.
 
-Chưa có, và nên biết trước khi dùng cho dữ liệu nhạy cảm: xác minh email, quên mật khẩu, xác thực hai lớp, mã hoá nội dung ghi chép khi lưu, và tiêu đề Content-Security-Policy.
+Chưa có, và nên biết trước khi dùng cho dữ liệu nhạy cảm: xác minh email, xác thực hai lớp, mã hoá nội dung ghi chép khi lưu, và tiêu đề Content-Security-Policy.
 
 ### Những vấn đề đáng quan tâm
 

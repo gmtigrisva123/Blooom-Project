@@ -81,6 +81,19 @@ const schema = z.object({
   GITHUB_CLIENT_ID: optional,
   GITHUB_CLIENT_SECRET: optional,
 
+  /** Resend (resend.com) API key for outgoing mail: password reset links. */
+  RESEND_API_KEY: optional,
+  /** Sender of outgoing mail, e.g. "Blooom <xin-chao@blooom.example>". */
+  MAIL_FROM: optional.pipe(
+    z
+      .string()
+      .regex(
+        /^(?:[^<>@]*<[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+>|[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+)$/,
+        'cần dạng "Tên <dia-chi@ten-mien>" hoặc "dia-chi@ten-mien".'
+      )
+      .optional()
+  ),
+
   /** Folder of the built site; served by the Node server when it exists. */
   STATIC_DIR: z.string().default('dist')
 });
@@ -118,6 +131,11 @@ export interface Env {
     google: OAuthCredentials | undefined;
     github: OAuthCredentials | undefined;
   };
+  mail: {
+    /** Unset: no mail leaves the server (see services/mail.ts for what happens instead). */
+    resendApiKey: string | undefined;
+    from: string | undefined;
+  };
   staticDir: string;
 }
 
@@ -137,6 +155,11 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
     throw new EnvError(`Cấu hình môi trường chưa đúng:\n${lines.join('\n')}`);
   }
   const e = parsed.data;
+  if (e.RESEND_API_KEY && !e.MAIL_FROM) {
+    throw new EnvError(
+      'Cấu hình môi trường chưa đúng:\n  MAIL_FROM: có RESEND_API_KEY thì cần cả địa chỉ gửi thư, ví dụ "Blooom <xin-chao@ten-mien-cua-ban>".'
+    );
+  }
   const basePath = `/${e.BASE_PATH.replace(/^\/+|\/+$/g, '')}/`.replace('//', '/');
   const baseUrl = (e.FREELMAPI_BASE_URL ?? e.FREELLMAPI_BASE_URL)?.replace(/\/+$/, '');
   return {
@@ -166,6 +189,10 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
     oauth: {
       google: pair(e.GOOGLE_CLIENT_ID, e.GOOGLE_CLIENT_SECRET),
       github: pair(e.GITHUB_CLIENT_ID, e.GITHUB_CLIENT_SECRET)
+    },
+    mail: {
+      resendApiKey: e.RESEND_API_KEY,
+      from: e.MAIL_FROM
     },
     staticDir: e.STATIC_DIR
   };

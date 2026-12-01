@@ -160,6 +160,23 @@ export const MIGRATIONS: Migration[] = [
       'usage_logs',
       'schema_migrations'
     ].map((table) => `alter table ${table} enable row level security`)
+  },
+  {
+    id: '0004_password_resets',
+    statements: [
+      `create table password_resets (
+        id text primary key,
+        user_id text not null references users (id) on delete cascade,
+        token_hash text not null,
+        created_at timestamptz not null default now(),
+        expires_at timestamptz not null,
+        used_at timestamptz
+      )`,
+      `create unique index password_resets_token_key on password_resets (token_hash)`,
+      `create index password_resets_user_idx on password_resets (user_id)`,
+      // Closed to Supabase's public API like every other table (see 0003).
+      `alter table password_resets enable row level security`
+    ]
   }
 ];
 
